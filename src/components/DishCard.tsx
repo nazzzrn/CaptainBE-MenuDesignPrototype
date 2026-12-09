@@ -94,14 +94,14 @@ export const DishCard: React.FC<DishCardProps> = ({
         >
           <span
             ref={mobileCartCircleRef}
-            className={`relative flex h-10 w-10 items-center justify-center rounded-full ring-[2.5px] ring-[var(--bg)] transition-all duration-150 active:scale-90 ${cartCircleStateClass}`}
+            className={`relative flex h-[30px] w-[30px] items-center justify-center rounded-full ring-2 ring-[var(--bg)] transition-all duration-150 active:scale-90 ${cartCircleStateClass}`}
           >
             {showAddedCheck ? (
-              <CheckIcon size={19} strokeWidth={2.3} className="animate-mobile-check" />
+              <CheckIcon size={14} strokeWidth={2.3} className="animate-mobile-check" />
             ) : (
               <CartIcon
-                size={20}
-                strokeWidth={2.25}
+                size={15}
+                strokeWidth={2.2}
                 className="-rotate-12 rtl:rotate-12 transition-transform duration-200 group-hover:-rotate-6 rtl:group-hover:rotate-6"
               />
             )}
@@ -110,7 +110,7 @@ export const DishCard: React.FC<DishCardProps> = ({
               <span
                 key={itemQtyInCart}
                 aria-hidden="true"
-                className="animate-badge-pop absolute -top-1.5 -start-1.5 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--deep)] px-1 font-display-brand text-[10px] font-bold leading-none text-[var(--on-deep)] ring-[1.5px] ring-[var(--bg)]"
+                className="animate-badge-pop absolute -top-1.5 -start-1.5 inline-flex min-h-[16px] min-w-[16px] items-center justify-center rounded-full bg-[var(--deep)] px-1 font-display-brand text-[9.5px] font-bold leading-none text-[var(--on-deep)] ring-[1.5px] ring-[var(--bg)]"
               >
                 {itemQtyInCart}
               </span>
@@ -176,14 +176,14 @@ export const DishCard: React.FC<DishCardProps> = ({
         >
           <span
             ref={desktopCartCircleRef}
-            className={`relative flex h-10 w-10 items-center justify-center rounded-full ring-[2.5px] ring-[var(--bg)] transition-all duration-150 hover:scale-105 active:scale-90 ${cartCircleStateClass}`}
+            className={`relative flex h-[34px] w-[34px] items-center justify-center rounded-full ring-2 ring-[var(--bg)] transition-all duration-150 hover:scale-105 active:scale-90 ${cartCircleStateClass}`}
           >
             {showAddedCheck ? (
-              <CheckIcon size={19} strokeWidth={2.3} className="animate-mobile-check" />
+              <CheckIcon size={15} strokeWidth={2.3} className="animate-mobile-check" />
             ) : (
               <CartIcon
-                size={20}
-                strokeWidth={2.25}
+                size={16}
+                strokeWidth={2.2}
                 className="-rotate-12 rtl:rotate-12 transition-transform duration-200 group-hover:-rotate-6 rtl:group-hover:rotate-6"
               />
             )}
@@ -192,7 +192,7 @@ export const DishCard: React.FC<DishCardProps> = ({
               <span
                 key={itemQtyInCart}
                 aria-hidden="true"
-                className="animate-badge-pop absolute -top-1.5 -start-1.5 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--deep)] px-1 font-display-brand text-[10px] font-bold leading-none text-[var(--on-deep)] ring-[1.5px] ring-[var(--bg)]"
+                className="animate-badge-pop absolute -top-1.5 -start-1.5 inline-flex min-h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[var(--deep)] px-1 font-display-brand text-[10px] font-bold leading-none text-[var(--on-deep)] ring-[1.5px] ring-[var(--bg)]"
               >
                 {itemQtyInCart}
               </span>
