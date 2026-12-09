@@ -80,10 +80,11 @@ export const DishCard: React.FC<DishCardProps> = ({
 
   return (
     <>
-      {/* ================= MOBILE VERTICAL ITEM (< 768px, borderless directly on page bg) ================= */}
+      {/* ================= MOBILE VERTICAL CARD (< 768px) ================= */}
       <article
         onClick={() => onOpenDetail(dish)}
-        className="group relative flex md:hidden h-full w-full flex-col overflow-visible bg-transparent transition-transform duration-200 active:scale-[0.99] cursor-pointer"
+        className="group relative flex md:hidden h-full w-full flex-col overflow-visible rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-[7px] transition-colors duration-200 active:scale-[0.99] cursor-pointer"
+        style={{ boxShadow: 'var(--shadow-card)' }}
       >
         {/* 44x44px invisible touch hit-area; visual 36px highlighted round badge with playful tilt */}
         <button
@@ -119,10 +120,7 @@ export const DishCard: React.FC<DishCardProps> = ({
         </button>
 
         {/* Strict 1:1 Square Dish Image */}
-        <div
-          className="relative aspect-square w-full shrink-0 overflow-hidden rounded-[16px]"
-          style={{ boxShadow: 'var(--shadow-card)' }}
-        >
+        <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-[11px]">
           <div className="absolute inset-0">
             <DishImage
               src={dish.image}
@@ -162,10 +160,11 @@ export const DishCard: React.FC<DishCardProps> = ({
         </div>
       </article>
 
-      {/* ================= TABLET & DESKTOP HORIZONTAL ITEM (>= 768px, borderless directly on page bg) ================= */}
+      {/* ================= TABLET & DESKTOP HORIZONTAL CARD (>= 768px) ================= */}
       <article
         onClick={() => onOpenDetail(dish)}
-        className="group relative hidden md:flex h-[156px] w-full items-stretch overflow-visible bg-transparent transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
+        className="group relative hidden md:flex h-[164px] w-full items-stretch overflow-visible rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] transition-all duration-200 hover:border-[var(--lagoon)]/50 hover:-translate-y-0.5 cursor-pointer"
+        style={{ boxShadow: 'var(--shadow-card)' }}
       >
         {/* Top-End Corner Cart Button on Desktop/Tablet (bigger, highlighted, playful tilt) */}
         <button
