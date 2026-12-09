@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<defs>
+<filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"></feGaussianBlur></filter>
+<filter id="s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"></feGaussianBlur></filter>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.3"></stop><stop offset="1" stop-color="#fff" stop-opacity="0.06"></stop></linearGradient>
+<linearGradient id="e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.55"></stop><stop offset="1" stop-color="#fff" stop-opacity="0.19"></stop></linearGradient>
+<clipPath id="c"><rect width="512" height="512" rx="96"></rect></clipPath>
+</defs>
+<g clip-path="url(#c)"><rect width="512" height="512" fill="#17302E"></rect>
+<circle cx="230" cy="215" r="130" fill="#0E7C7B" filter="url(#b)"></circle>
+<circle cx="310" cy="300" r="105" fill="#7FE0D6" filter="url(#b)"></circle>
+<circle cx="256" cy="276" r="150" fill="#0E7C7B" opacity=".25" filter="url(#s)"></circle>
+<circle cx="256" cy="256" r="150" fill="url(#g)" stroke="url(#e)" stroke-width="3"></circle>
+<path d="M150 190 A150 150 0 0 1 300 112" stroke="#fff" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"></path>
+<path d="M256,164 Q268.88,243.12 348,256 Q268.88,268.88 256,348 Q243.12,268.88 164,256 Q243.12,243.12 256,164 Z" fill="#7FE0D6"></path></g></svg>

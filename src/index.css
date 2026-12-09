@@ -1,0 +1,458 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   CaptainBE Design System Tokens (v2.1 · November 2026)
+   Source: 03-Tokens/tokens.css — Build from tokens, never raw hex values.
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  --bg: #f5efe6;
+  --surface: #ffffff;
+  --sand: #eadfcf;
+  --line: #e2d6c3;
+  --ink: #17302e;
+  --muted: #56635f;
+  --deep: #17302e;
+  --deep-block: #17302e;
+  --on-deep: #ffffff;
+  --lagoon: #0e7c7b;
+  --on-lagoon: #ffffff;
+  --lagoon-text: #0a6a69;
+  --lagoon-light: #7fe0d6;
+  --sparkle: #2ba59c;
+  --glow: #5fd3cb;
+  --danger: #b03a28;
+  --shadow-card: 0 1px 2px rgba(23, 48, 46, 0.05), 0 8px 30px rgba(23, 48, 46, 0.06);
+  --shadow-lift: 0 18px 48px rgba(23, 48, 46, 0.14);
+}
+
+[data-theme="dark"] {
+  --bg: #0f1f1d;
+  --surface: #172a28;
+  --sand: #22403c;
+  --line: #2c4a46;
+  --ink: #eef3f0;
+  --muted: #a3b5b0;
+  --deep: #17302e;
+  --deep-block: #1f3d39;
+  --on-deep: #ffffff;
+  --lagoon: #3cc6be;
+  --on-lagoon: #0f1f1d;
+  --lagoon-text: #3cc6be;
+  --lagoon-light: #7fe0d6;
+  --sparkle: #5fd3cb;
+  --glow: #3cc6be;
+  --danger: #f07a66;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 18px 48px rgba(0, 0, 0, 0.5);
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --font-display: "Poppins", "Readex Pro", system-ui, sans-serif;
+  --font-body: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-arabic-display: "Readex Pro", "Poppins", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html[dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  /* Accessible visible focus states using CaptainBE Lagoon token */
+  :focus-visible {
+    outline: 2px solid var(--lagoon);
+    outline-offset: 2px;
+  }
+}
+
+/* Typography helper classes matching CaptainBE Design System */
+.font-display-brand {
+  font-family: var(--font-display);
+}
+
+html[dir="rtl"] .font-display-brand {
+  font-family: var(--font-arabic-display);
+}
+
+.font-mono-brand {
+  font-family: var(--font-mono);
+}
+
+/* Hide scrollbars cleanly for horizontal category strip while keeping scroll accessible */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Cart Drawer (Desktop Right Side Panel / Mobile Full-Screen) & Order Success Animations */
+@keyframes cartBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cartBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cartSlideInLtr {
+  from {
+    opacity: 0.6;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cartSlideOutLtr {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes cartSlideInRtl {
+  from {
+    opacity: 0.6;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cartSlideOutRtl {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes successCirclePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes successCheckDraw {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.animate-cart-backdrop-in {
+  animation: cartBackdropIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-cart-backdrop-out {
+  animation: cartBackdropOut 200ms ease-in forwards;
+}
+
+.animate-cart-panel-in {
+  animation: cartSlideInLtr 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-cart-panel-out {
+  animation: cartSlideOutLtr 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+html[dir="rtl"] .animate-cart-panel-in {
+  animation: cartSlideInRtl 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+html[dir="rtl"] .animate-cart-panel-out {
+  animation: cartSlideOutRtl 220ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-success-pop {
+  animation: successCirclePop 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-success-check {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: successCheckDraw 380ms 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* ==========================================================================
+   Cover (Welcome) Screen Animations
+   ========================================================================== */
+@keyframes coverFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes coverFoodPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.78) translateY(16px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes coverFloatSlow {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4.5px);
+  }
+}
+
+@keyframes coverFloatReverse {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@keyframes coverExitUp {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-36px) scale(0.985);
+  }
+}
+
+@keyframes ctaGlowPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(95, 211, 203, 0.35),
+      0 14px 34px rgba(0, 0, 0, 0.28);
+  }
+  50% {
+    box-shadow:
+      0 0 0 8px rgba(95, 211, 203, 0),
+      0 18px 40px rgba(14, 124, 123, 0.45);
+  }
+}
+
+.animate-cover-stagger {
+  opacity: 0;
+  animation: coverFadeUp 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-cover-pop {
+  opacity: 0;
+  animation: coverFoodPop 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-cover-float-a {
+  animation: coverFloatSlow 5.8s ease-in-out infinite;
+}
+
+.animate-cover-float-b {
+  animation: coverFloatReverse 6.5s 0.4s ease-in-out infinite;
+}
+
+.animate-cover-float-c {
+  animation: coverFloatSlow 7.2s 0.9s ease-in-out infinite;
+}
+
+.animate-cover-float-d {
+  animation: coverFloatReverse 6.1s 1.3s ease-in-out infinite;
+}
+
+.animate-cover-float-e {
+  animation: coverFloatSlow 6.9s 0.6s ease-in-out infinite;
+}
+
+.animate-cover-exit {
+  pointer-events: none;
+  animation: coverExitUp 380ms cubic-bezier(0.32, 0, 0.2, 1) forwards;
+}
+
+.cover-cta-button {
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.28),
+    0 0 28px rgba(95, 211, 203, 0.18);
+}
+
+.cover-cta-button:hover,
+.cover-cta-button:focus-visible {
+  animation: ctaGlowPulse 2s ease-in-out infinite;
+}
+
+/* Screen & Dish-to-Dish transitions */
+@keyframes screenFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(36px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-36px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.32);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmerPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.animate-screen-in {
+  animation: screenFadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dish-next {
+  animation: slideInFromRight 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-dish-prev {
+  animation: slideInFromLeft 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-badge-pop {
+  animation: badgePop 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skeleton-sand {
+  background: linear-gradient(
+    110deg,
+    var(--sand) 25%,
+    var(--bg) 50%,
+    var(--sand) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerPulse 1.5s ease-in-out infinite;
+}
+
+/* Respect prefers-reduced-motion strictly */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
