@@ -5,14 +5,19 @@ import {
   PlacedOrderInfo,
 } from './components/CheckoutScreen';
 import { CoverScreen } from './components/CoverScreen';
+import { DeliveryDetailsScreen } from './components/DeliveryDetailsScreen';
 import { DishDetailScreen } from './components/DishDetailScreen';
 import { Header } from './components/Header';
 import { CheckIcon } from './components/Icons';
 import { MenuListingScreen } from './components/MenuListingScreen';
 import { OrderConfirmationScreen } from './components/OrderConfirmationScreen';
+import {
+  DeliveryDetails,
+  EMPTY_DELIVERY_DETAILS,
+} from './config/delivery.config';
 import { RESTAURANT_CONFIG } from './config/restaurant.config';
 import { CartProvider, useCart } from './context/CartContext';
-import { CategoryId, Dish, formatKD, MENU_DISHES } from './data/menuData';
+import { CategoryId, Dish, MENU_DISHES } from './data/menuData';
 
 interface ToastState {
   id: number;
@@ -122,7 +127,12 @@ const FlyingDishDisc: React.FC<{
   );
 };
 
-type ActiveScreen = 'listing' | 'detail' | 'checkout' | 'confirmation';
+type ActiveScreen =
+  | 'listing'
+  | 'detail'
+  | 'delivery'
+  | 'checkout'
+  | 'confirmation';
 
 const AppContent: React.FC = () => {
   const { addItem, clearCart } = useCart();
@@ -144,11 +154,16 @@ const AppContent: React.FC = () => {
     'next' | 'prev' | null
   >(null);
 
-  // Cart drawer overlay state
+  // Cart drawer & floating search panel overlay state
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+  const headerSearchBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  // Latest placed order info for confirmation screen
+  // Latest placed order info & persisted delivery details state
   const [placedOrder, setPlacedOrder] = useState<PlacedOrderInfo | null>(null);
+  const [deliveryDetails, setDeliveryDetails] = useState<DeliveryDetails>(
+    EMPTY_DELIVERY_DETAILS
+  );
 
   // Add-to-cart toast feedback
   const [toast, setToast] = useState<ToastState | null>(null);
@@ -263,22 +278,50 @@ const AppContent: React.FC = () => {
     }, 370);
   };
 
-  const handleAddToCart = (dish: Dish, quantity: number) => {
-    addItem(dish, quantity);
+  const handleAddToCart = useCallback(
+    (dish: Dish, quantity: number, sourceRect?: DOMRect) => {
+      addItem(dish, quantity);
 
-    const msg =
-      lang === 'ar'
-        ? `تمت إضافة ${quantity} × ${dish.name.ar} (${formatKD(
-            dish.priceKD * quantity,
-            'ar'
-          )})`
-        : `Added ${quantity} × ${dish.name.en} · ${formatKD(
-            dish.priceKD * quantity,
-            'en'
-          )}`;
+      showToastMessage(
+        lang === 'ar' ? 'تمت الإضافة إلى السلة' : 'Added to cart',
+        1800
+      );
 
-    showToastMessage(msg, 2400);
-  };
+      if (!sourceRect) return;
+
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const targetBtn =
+        typeof document !== 'undefined'
+          ? document.querySelector<HTMLElement>(
+              '[data-header-cart-button="true"]'
+            )
+          : null;
+
+      if (reducedMotion || !targetBtn) {
+        setLandingBumpKey((k) => k + 1);
+        return;
+      }
+
+      const targetRect = targetBtn.getBoundingClientRect();
+      const id = nextFlyerIdRef.current++;
+
+      setFlyers((prev) => [
+        ...prev,
+        {
+          id,
+          image: dish.image,
+          startX: sourceRect.left + sourceRect.width / 2,
+          startY: sourceRect.top + sourceRect.height / 2,
+          targetX: targetRect.left + targetRect.width / 2,
+          targetY: targetRect.top + targetRect.height / 2,
+        },
+      ]);
+    },
+    [addItem, lang, showToastMessage]
+  );
 
   const handleOpenDetail = (dish: Dish) => {
     const idx = MENU_DISHES.findIndex((d) => d.id === dish.id);
@@ -294,6 +337,7 @@ const AppContent: React.FC = () => {
     if (screen === 'confirmation') {
       clearCart();
       setPlacedOrder(null);
+      setDeliveryDetails(EMPTY_DELIVERY_DETAILS);
     }
     setDetailTransitionDir(null);
     setScreen('listing');
@@ -304,23 +348,34 @@ const AppContent: React.FC = () => {
     setActiveDetailIndex(nextIndex);
   };
 
-  const handleProceedToCheckout = () => {
+  const handleProceedToDelivery = () => {
     if (screen === 'listing' || screen === 'detail') {
       setReturnScreenBeforeCheckout(screen);
     }
     setIsCartOpen(false);
+    setScreen('delivery');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleBackFromDeliveryToCart = () => {
+    setScreen(returnScreenBeforeCheckout);
+    setIsCartOpen(true);
+  };
+
+  const handleContinueToPayment = () => {
     setScreen('checkout');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleBackFromCheckoutToCart = () => {
-    setScreen(returnScreenBeforeCheckout);
-    setIsCartOpen(true);
+  const handleBackFromCheckoutToDelivery = () => {
+    setScreen('delivery');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOrderPlaced = (order: PlacedOrderInfo) => {
     setPlacedOrder(order);
     clearCart();
+    setDeliveryDetails(EMPTY_DELIVERY_DETAILS);
     setScreen('confirmation');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -328,22 +383,14 @@ const AppContent: React.FC = () => {
   const handleFinishConfirmationToMenu = () => {
     clearCart();
     setPlacedOrder(null);
+    setDeliveryDetails(EMPTY_DELIVERY_DETAILS);
     setDetailTransitionDir(null);
     setScreen('listing');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const isDetailViewportLocked =
-    (!showCover || isCoverExiting) && screen === 'detail';
-
   return (
-    <div
-      className={`bg-[var(--bg)] text-[var(--ink)] flex flex-col ${
-        isDetailViewportLocked
-          ? 'h-[100dvh] max-h-[100dvh] overflow-hidden [@media(max-height:559px)]:h-auto [@media(max-height:559px)]:max-h-none [@media(max-height:559px)]:min-h-[100dvh] [@media(max-height:559px)]:overflow-visible'
-          : 'min-h-screen'
-      }`}
-    >
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
       {/* Cover (Welcome) Screen — rendered on initial load; listing renders underneath during exit so there is zero flash */}
       {showCover && (
         <CoverScreen
@@ -362,18 +409,16 @@ const AppContent: React.FC = () => {
             onToggleLang={handleToggleLang}
             onLogoClick={handleBackToListing}
             onOpenCart={() => setIsCartOpen(true)}
+            showSearchButton={screen === 'listing'}
+            hasActiveSearch={searchQuery.trim().length > 0}
+            onOpenSearch={() => setIsSearchOpen(true)}
+            searchButtonRef={headerSearchBtnRef}
             inFlightCount={flyers.length}
             landingBumpKey={landingBumpKey}
           />
 
           {/* Active Screen Router */}
-          <div
-            className={`flex-1 ${
-              screen === 'detail'
-                ? 'flex min-h-0 flex-col overflow-hidden [@media(max-height:559px)]:overflow-visible'
-                : ''
-            }`}
-          >
+          <div className="flex-1">
             {screen === 'listing' && (
               <MenuListingScreen
                 dishes={filteredDishes}
@@ -382,6 +427,13 @@ const AppContent: React.FC = () => {
                 onSelectCategory={setSelectedCategory}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
+                isSearchOpen={isSearchOpen}
+                onCloseSearch={() => {
+                  setIsSearchOpen(false);
+                  window.setTimeout(() => {
+                    headerSearchBtnRef.current?.focus();
+                  }, 20);
+                }}
                 onOpenDetail={handleOpenDetail}
                 onMobileQuickAdd={handleMobileQuickAdd}
               />
@@ -400,10 +452,21 @@ const AppContent: React.FC = () => {
               />
             )}
 
+            {screen === 'delivery' && (
+              <DeliveryDetailsScreen
+                lang={lang}
+                details={deliveryDetails}
+                onChange={setDeliveryDetails}
+                onBackToCart={handleBackFromDeliveryToCart}
+                onContinueToPayment={handleContinueToPayment}
+              />
+            )}
+
             {screen === 'checkout' && (
               <CheckoutScreen
                 lang={lang}
-                onBackToCart={handleBackFromCheckoutToCart}
+                deliveryDetails={deliveryDetails}
+                onBackToDelivery={handleBackFromCheckoutToDelivery}
                 onOrderPlaced={handleOrderPlaced}
               />
             )}
@@ -425,7 +488,7 @@ const AppContent: React.FC = () => {
         lang={lang}
         onClose={() => setIsCartOpen(false)}
         onBrowseMenu={handleBackToListing}
-        onProceedToCheckout={handleProceedToCheckout}
+        onProceedToCheckout={handleProceedToDelivery}
       />
 
       {/* Mobile Fly-to-Cart Parabolic Arc Thumbnails */}

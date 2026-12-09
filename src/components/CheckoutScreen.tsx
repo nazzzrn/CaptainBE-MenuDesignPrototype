@@ -1,4 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
+import {
+  DELIVERY_FORM_CONFIG,
+  DeliveryDetails,
+} from '../config/delivery.config';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 import { useCart } from '../context/CartContext';
 import { formatKD } from '../data/menuData';
@@ -19,11 +23,13 @@ export interface PlacedOrderInfo {
   paymentLabel: { en: string; ar: string };
   totalKD: number;
   itemCount: number;
+  deliveryDetails: DeliveryDetails;
 }
 
 interface CheckoutScreenProps {
   lang: 'en' | 'ar';
-  onBackToCart: () => void;
+  deliveryDetails: DeliveryDetails;
+  onBackToDelivery: () => void;
   onOrderPlaced: (order: PlacedOrderInfo) => void;
 }
 
@@ -66,7 +72,8 @@ const PAYMENT_OPTIONS: PaymentOption[] = [
 
 export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
   lang,
-  onBackToCart,
+  deliveryDetails,
+  onBackToDelivery,
   onOrderPlaced,
 }) => {
   const { totalItems, itemsTotalKD, deliveryFeeKD, grandTotalKD } = useCart();
@@ -102,6 +109,7 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
         paymentLabel: chosen.title,
         totalKD: snapshotTotal,
         itemCount: snapshotCount,
+        deliveryDetails,
       });
     }, 1500);
   };
@@ -118,10 +126,12 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={onBackToCart}
+            onClick={onBackToDelivery}
             disabled={isProcessing}
             aria-label={
-              lang === 'ar' ? 'العودة إلى السلة' : 'Back to cart'
+              lang === 'ar'
+                ? 'العودة إلى تفاصيل التوصيل'
+                : 'Back to delivery details'
             }
             className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--bg)] text-[var(--ink)] transition-colors hover:bg-[var(--sand)] disabled:opacity-45 active:scale-95 cursor-pointer disabled:cursor-not-allowed"
           >
@@ -139,6 +149,42 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
             </p>
           </div>
         </div>
+
+        {/* Deliver To Summary Card with Edit Link */}
+        {deliveryDetails.fullName.trim() && (
+          <div className="mt-4 rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--bg)]/75 px-4 py-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-[11.5px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                  {lang === 'ar' ? 'التوصيل إلى' : 'Deliver to'}
+                </p>
+                <p className="mt-0.5 font-display-brand text-[15px] font-semibold text-[var(--ink)]">
+                  {deliveryDetails.fullName}
+                </p>
+                <p
+                  dir="ltr"
+                  className="mt-0.5 font-mono-brand text-xs font-medium text-[var(--muted)] text-start"
+                >
+                  {DELIVERY_FORM_CONFIG.countryCode} {deliveryDetails.phone}
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
+                  {deliveryDetails.address}
+                  {deliveryDetails.landmark.trim()
+                    ? ` · ${deliveryDetails.landmark.trim()}`
+                    : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onBackToDelivery}
+                disabled={isProcessing}
+                className="shrink-0 rounded-[var(--radius-sm)] px-2.5 py-1.5 font-display-brand text-xs font-semibold text-[var(--lagoon-text)] transition-colors hover:bg-[var(--sand)] disabled:opacity-45 cursor-pointer"
+              >
+                {lang === 'ar' ? 'تعديل' : 'Edit'}
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="my-5 border-t border-[var(--line)]" />
 

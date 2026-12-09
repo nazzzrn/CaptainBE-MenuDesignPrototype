@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatShortAddress } from '../config/delivery.config';
 import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 import { formatKD } from '../data/menuData';
 import { PlacedOrderInfo } from './CheckoutScreen';
@@ -58,6 +59,14 @@ export const OrderConfirmationScreen: React.FC<
               {order.orderNumber}
             </span>
           </div>
+
+          {order.deliveryDetails?.fullName && (
+            <p className="mt-2 border-t border-[var(--line)]/80 pt-2 text-start text-xs font-medium text-[var(--muted)]">
+              {lang === 'ar'
+                ? `التوصيل إلى ${order.deliveryDetails.fullName}، ${formatShortAddress(order.deliveryDetails)}`
+                : `Delivering to ${order.deliveryDetails.fullName}, ${formatShortAddress(order.deliveryDetails)}`}
+            </p>
+          )}
 
           <div className="my-2.5 border-t border-[var(--line)]" />
 

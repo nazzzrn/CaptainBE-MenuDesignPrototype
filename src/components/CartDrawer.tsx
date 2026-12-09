@@ -438,7 +438,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               }}
               className="mt-4 inline-flex h-[52px] w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--lagoon)] px-6 font-display-brand text-[15px] sm:text-base font-semibold text-[var(--on-lagoon)] transition-all hover:brightness-105 active:scale-[0.985] cursor-pointer"
             >
-              {lang === 'ar' ? 'المتابعة للدفع' : 'Proceed to Checkout'}
+              {lang === 'ar' ? 'إضافة تفاصيل التوصيل' : 'Add delivery details'}
             </button>
           </div>
         )}
