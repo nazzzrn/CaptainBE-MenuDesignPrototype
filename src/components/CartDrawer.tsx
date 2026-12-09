@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { formatKD } from '../data/menuData';
+import { Dish, formatKD } from '../data/menuData';
 import { DishImage } from './DishImage';
 import {
   ArrowLeftIcon,
@@ -32,31 +32,78 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     itemsTotalKD,
     deliveryFeeKD,
     grandTotalKD,
-    lastRemoved,
     updateQuantity,
     removeItem,
-    undoRemove,
-    dismissUndo,
   } = useCart();
 
   const [isClosing, setIsClosing] = useState(false);
+  const [pendingRemoveDish, setPendingRemoveDish] = useState<Dish | null>(null);
+  const [isConfirmClosing, setIsConfirmClosing] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const confirmSheetRef = useRef<HTMLDivElement | null>(null);
+  const confirmNoBtnRef = useRef<HTMLButtonElement | null>(null);
+  const confirmTriggerRef = useRef<HTMLElement | null>(null);
+  const confirmCloseTimerRef = useRef<number | null>(null);
 
-  // Auto-dismiss undo banner after 4.5 seconds
+  const openRemoveConfirm = (
+    dish: Dish,
+    triggerEl: HTMLElement | null
+  ) => {
+    if (confirmCloseTimerRef.current !== null) {
+      window.clearTimeout(confirmCloseTimerRef.current);
+      confirmCloseTimerRef.current = null;
+    }
+    confirmTriggerRef.current = triggerEl;
+    setIsConfirmClosing(false);
+    setPendingRemoveDish(dish);
+  };
+
+  const closeRemoveConfirm = useCallback(
+    (restoreFocus = true) => {
+      if (!pendingRemoveDish || isConfirmClosing) return;
+      setIsConfirmClosing(true);
+      confirmCloseTimerRef.current = window.setTimeout(() => {
+        setIsConfirmClosing(false);
+        setPendingRemoveDish(null);
+        confirmCloseTimerRef.current = null;
+        if (restoreFocus) {
+          confirmTriggerRef.current?.focus?.();
+        }
+      }, 190);
+    },
+    [pendingRemoveDish, isConfirmClosing]
+  );
+
+  const handleConfirmRemove = () => {
+    if (!pendingRemoveDish) return;
+    const idToRemove = pendingRemoveDish.id;
+    setIsConfirmClosing(true);
+    confirmCloseTimerRef.current = window.setTimeout(() => {
+      removeItem(idToRemove);
+      setIsConfirmClosing(false);
+      setPendingRemoveDish(null);
+      confirmCloseTimerRef.current = null;
+      closeBtnRef.current?.focus();
+    }, 170);
+  };
+
+  // Focus "No" (safe choice) when the in-cart confirmation sheet opens
   useEffect(() => {
-    if (!lastRemoved) return;
+    if (!pendingRemoveDish) return;
     const t = window.setTimeout(() => {
-      dismissUndo();
-    }, 4500);
+      confirmNoBtnRef.current?.focus();
+    }, 30);
     return () => window.clearTimeout(t);
-  }, [lastRemoved, dismissUndo]);
+  }, [pendingRemoveDish]);
 
   useEffect(() => {
     if (!isOpen) return;
     setIsClosing(false);
+    setPendingRemoveDish(null);
+    setIsConfirmClosing(false);
     previousFocusRef.current = document.activeElement as HTMLElement | null;
 
     const prevOverflow = document.body.style.overflow;
@@ -71,6 +118,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       if (closeTimerRef.current !== null) {
         window.clearTimeout(closeTimerRef.current);
       }
+      if (confirmCloseTimerRef.current !== null) {
+        window.clearTimeout(confirmCloseTimerRef.current);
+      }
       document.body.style.overflow = prevOverflow;
       previousFocusRef.current?.focus?.();
     };
@@ -79,31 +129,40 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const requestClose = useCallback(
     (afterClose?: () => void) => {
       if (isClosing) return;
+      setPendingRemoveDish(null);
+      setIsConfirmClosing(false);
       setIsClosing(true);
       closeTimerRef.current = window.setTimeout(() => {
         setIsClosing(false);
-        dismissUndo();
         onClose();
         afterClose?.();
       }, 210);
     },
-    [isClosing, onClose, dismissUndo]
+    [isClosing, onClose]
   );
 
-  // Escape dismissal & focus trap inside Cart Drawer
+  // Escape dismissal & focus trap (confirmation sheet takes priority when open)
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        requestClose();
+        if (pendingRemoveDish) {
+          closeRemoveConfirm(true);
+        } else {
+          requestClose();
+        }
         return;
       }
 
-      if (e.key === 'Tab' && panelRef.current) {
+      const activeContainer = pendingRemoveDish
+        ? confirmSheetRef.current
+        : panelRef.current;
+
+      if (e.key === 'Tab' && activeContainer) {
         const focusables = Array.from(
-          panelRef.current.querySelectorAll<HTMLElement>(
+          activeContainer.querySelectorAll<HTMLElement>(
             'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
           )
         );
@@ -114,12 +173,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         const active = document.activeElement as HTMLElement | null;
 
         if (e.shiftKey) {
-          if (active === first || !panelRef.current.contains(active)) {
+          if (active === first || !activeContainer.contains(active)) {
             e.preventDefault();
             last.focus();
           }
         } else {
-          if (active === last || !panelRef.current.contains(active)) {
+          if (active === last || !activeContainer.contains(active)) {
             e.preventDefault();
             first.focus();
           }
@@ -129,7 +188,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, requestClose]);
+  }, [isOpen, pendingRemoveDish, closeRemoveConfirm, requestClose]);
 
   if (!isOpen) return null;
 
@@ -205,28 +264,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {/* Cart Body: Scrollable Item Rows or Empty State */}
         <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
-          {/* Undo Toast Banner when an item is removed */}
-          {lastRemoved && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="mb-3.5 flex items-center justify-between gap-3 rounded-[var(--radius-md)] bg-[var(--deep)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--on-deep)]"
-            >
-              <span className="truncate">
-                {lang === 'ar'
-                  ? `تم حذف ${lastRemoved.item.dish.name.ar}`
-                  : `Removed ${lastRemoved.item.dish.name.en}`}
-              </span>
-              <button
-                type="button"
-                onClick={undoRemove}
-                className="shrink-0 rounded-[var(--radius-sm)] bg-white/15 px-2.5 py-1 font-display-brand text-xs font-semibold text-[var(--lagoon-light)] transition-colors hover:bg-white/25 cursor-pointer"
-              >
-                {lang === 'ar' ? 'تراجع' : 'Undo'}
-              </button>
-            </div>
-          )}
-
           {items.length === 0 ? (
             /* Empty Cart State */
             <div className="flex h-full min-h-[320px] flex-col items-center justify-center px-4 text-center">
@@ -282,10 +319,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           </p>
                         </div>
 
-                        {/* Remove (X) Button */}
+                        {/* Remove (X) Button — asks for confirmation before removing */}
                         <button
                           type="button"
-                          onClick={() => removeItem(dish.id)}
+                          onClick={(e) =>
+                            openRemoveConfirm(dish, e.currentTarget)
+                          }
                           aria-label={
                             lang === 'ar'
                               ? `حذف ${dish.name.ar} من السلة`
@@ -310,9 +349,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         >
                           <button
                             type="button"
-                            onClick={() =>
-                              updateQuantity(dish.id, quantity - 1)
-                            }
+                            onClick={(e) => {
+                              if (quantity <= 1) {
+                                openRemoveConfirm(dish, e.currentTarget);
+                              } else {
+                                updateQuantity(dish.id, quantity - 1);
+                              }
+                            }}
                             aria-label={
                               lang === 'ar'
                                 ? `إنقاص كمية ${dish.name.ar}`
@@ -391,13 +434,85 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <button
               type="button"
               onClick={() => {
-                dismissUndo();
                 onProceedToCheckout();
               }}
               className="mt-4 inline-flex h-[52px] w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--lagoon)] px-6 font-display-brand text-[15px] sm:text-base font-semibold text-[var(--on-lagoon)] transition-all hover:brightness-105 active:scale-[0.985] cursor-pointer"
             >
               {lang === 'ar' ? 'المتابعة للدفع' : 'Proceed to Checkout'}
             </button>
+          </div>
+        )}
+
+        {/* In-Cart Bottom Confirmation Sheet (lives strictly inside the cart screen/panel) */}
+        {pendingRemoveDish && (
+          <div
+            className="absolute inset-0 z-30 flex flex-col justify-end overflow-hidden"
+            role="presentation"
+          >
+            {/* Light dim over the rest of the cart (tapping outside cancels without removing) */}
+            <div
+              aria-hidden="true"
+              onClick={() => closeRemoveConfirm(true)}
+              className={`absolute inset-0 bg-[var(--deep)]/35 backdrop-blur-[1px] ${
+                isConfirmClosing
+                  ? 'animate-cart-backdrop-out'
+                  : 'animate-cart-backdrop-in'
+              }`}
+            />
+
+            <div
+              ref={confirmSheetRef}
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="remove-confirm-title"
+              aria-describedby="remove-confirm-dish"
+              className={`relative z-10 rounded-t-[24px] border-t border-[var(--line)] bg-[var(--surface)] px-5 pt-5 pb-[calc(20px+env(safe-area-inset-bottom))] ${
+                isConfirmClosing
+                  ? 'animate-confirm-sheet-out'
+                  : 'animate-confirm-sheet-in'
+              }`}
+              style={{ boxShadow: '0 -12px 32px rgba(23, 48, 46, 0.18)' }}
+            >
+              <div className="flex items-center gap-3.5">
+                <DishImage
+                  src={pendingRemoveDish.image}
+                  alt={pendingRemoveDish.name[lang]}
+                  className="h-14 w-14 shrink-0 rounded-[12px]"
+                />
+                <div className="min-w-0 flex-1">
+                  <h3
+                    id="remove-confirm-title"
+                    className="font-display-brand text-[17px] font-semibold leading-snug text-[var(--ink)]"
+                  >
+                    {lang === 'ar' ? 'إزالة من السلة؟' : 'Remove from cart?'}
+                  </h3>
+                  <p
+                    id="remove-confirm-dish"
+                    className="mt-0.5 truncate text-sm font-medium text-[var(--muted)]"
+                  >
+                    {pendingRemoveDish.name[lang]}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 flex items-center gap-3">
+                <button
+                  ref={confirmNoBtnRef}
+                  type="button"
+                  onClick={() => closeRemoveConfirm(true)}
+                  className="inline-flex h-12 flex-1 items-center justify-center rounded-[var(--radius-pill)] border border-[var(--line)] bg-[var(--bg)] px-5 font-display-brand text-[15px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sand)] active:scale-[0.98] cursor-pointer"
+                >
+                  {lang === 'ar' ? 'لا' : 'No'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmRemove}
+                  className="inline-flex h-12 flex-1 items-center justify-center rounded-[var(--radius-pill)] bg-[var(--danger)] px-5 font-display-brand text-[15px] font-semibold text-white transition-all hover:brightness-105 active:scale-[0.98] cursor-pointer"
+                >
+                  {lang === 'ar' ? 'نعم، إزالة' : 'Yes, remove'}
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </aside>

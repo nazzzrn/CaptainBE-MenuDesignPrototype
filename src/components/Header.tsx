@@ -1,4 +1,5 @@
 import React from 'react';
+import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 import { useCart } from '../context/CartContext';
 import { CartIcon } from './Icons';
 
@@ -7,6 +8,8 @@ interface HeaderProps {
   onToggleLang: () => void;
   onLogoClick?: () => void;
   onOpenCart: () => void;
+  inFlightCount?: number;
+  landingBumpKey?: number;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -14,8 +17,11 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleLang,
   onLogoClick,
   onOpenCart,
+  inFlightCount = 0,
+  landingBumpKey = 0,
 }) => {
-  const { totalItems, cartBumpKey } = useCart();
+  const { totalItems } = useCart();
+  const displayedItems = Math.max(0, totalItems - inFlightCount);
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[var(--deep)] text-[var(--on-deep)] border-b border-white/10">
@@ -27,32 +33,20 @@ export const Header: React.FC<HeaderProps> = ({
         />
 
         <div className="relative mx-auto flex max-w-[1080px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-          {/* Left: Official Reverse CaptainBE Wordmark */}
-          <div className="flex items-center gap-3.5">
+          {/* Start: Restaurant Logo from shared config (clickable -> menu listing) */}
+          <div className="flex items-center">
             <button
               type="button"
               onClick={onLogoClick}
-              className="group flex items-center rounded-[var(--radius-sm)] py-1 focus-visible:outline-2 focus-visible:outline-[var(--lagoon-light)] cursor-pointer"
+              className="group flex items-center rounded-[var(--radius-sm)] py-0.5 focus-visible:outline-2 focus-visible:outline-[var(--lagoon-light)] cursor-pointer"
               aria-label={
                 lang === 'ar'
-                  ? 'CaptainBE — العودة إلى القائمة'
-                  : 'CaptainBE — Back to menu'
+                  ? `${RESTAURANT_CONFIG.name.ar} — العودة إلى القائمة`
+                  : `${RESTAURANT_CONFIG.name.en} — Back to menu`
               }
             >
-              <img
-                src="/brand/captainbe-logo-reverse.svg"
-                alt="CaptainBE"
-                className="h-7 w-auto sm:h-8 select-none transition-opacity group-hover:opacity-90"
-              />
+              <RESTAURANT_CONFIG.Logo className="h-8 sm:h-9 w-auto select-none transition-opacity group-hover:opacity-90" />
             </button>
-
-            <span
-              aria-hidden="true"
-              className="hidden sm:inline-block h-4 w-px bg-white/15"
-            />
-            <span className="hidden sm:inline-block text-xs font-medium text-white/75 tracking-wide">
-              {lang === 'ar' ? 'كورنر كافيه · السالمية' : 'Corner Café · Salmiya'}
-            </span>
           </div>
 
           {/* Right: Language Pill + Interactive Header Cart Button */}
@@ -72,25 +66,35 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               type="button"
+              data-header-cart-button="true"
               onClick={onOpenCart}
               aria-label={
                 lang === 'ar'
-                  ? `افتح السلة (${totalItems} عناصر)`
-                  : `Open cart (${totalItems} ${totalItems === 1 ? 'item' : 'items'})`
+                  ? `افتح السلة (${displayedItems} عناصر)`
+                  : `Open cart (${displayedItems} ${displayedItems === 1 ? 'item' : 'items'})`
               }
               className="relative inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-pill)] border border-white/20 bg-white/10 text-[var(--on-deep)] transition-all hover:bg-white/18 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-[var(--lagoon-light)] cursor-pointer"
             >
-              <CartIcon size={20} />
               <span
-                key={cartBumpKey}
+                key={landingBumpKey}
+                className={
+                  landingBumpKey > 0
+                    ? 'animate-cart-btn-bump inline-flex'
+                    : 'inline-flex'
+                }
+              >
+                <CartIcon size={20} />
+              </span>
+              <span
+                key={`${displayedItems}-${landingBumpKey}`}
                 aria-live="polite"
                 className={`animate-badge-pop absolute -top-1 -end-1 inline-flex min-h-[20px] min-w-[20px] items-center justify-center rounded-[var(--radius-pill)] px-1.5 text-[11px] font-bold font-display-brand transition-colors ${
-                  totalItems > 0
+                  displayedItems > 0
                     ? 'bg-[var(--lagoon-light)] text-[var(--deep)] shadow-sm'
                     : 'bg-white/25 text-[var(--on-deep)]'
                 }`}
               >
-                {totalItems}
+                {displayedItems}
               </span>
             </button>
           </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 import { useCart } from '../context/CartContext';
 import { formatKD } from '../data/menuData';
 import {
@@ -133,8 +134,8 @@ export const CheckoutScreen: React.FC<CheckoutScreenProps> = ({
             </h1>
             <p className="text-xs font-medium text-[var(--muted)]">
               {lang === 'ar'
-                ? `${totalItems} عناصر · كورنر كافيه`
-                : `${totalItems} ${totalItems === 1 ? 'item' : 'items'} · Corner Café`}
+                ? `${totalItems} عناصر · ${RESTAURANT_CONFIG.name.ar}`
+                : `${totalItems} ${totalItems === 1 ? 'item' : 'items'} · ${RESTAURANT_CONFIG.name.en}`}
             </p>
           </div>
         </div>

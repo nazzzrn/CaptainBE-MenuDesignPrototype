@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CartDrawer } from './components/CartDrawer';
 import {
   CheckoutScreen,
@@ -10,6 +10,7 @@ import { Header } from './components/Header';
 import { CheckIcon } from './components/Icons';
 import { MenuListingScreen } from './components/MenuListingScreen';
 import { OrderConfirmationScreen } from './components/OrderConfirmationScreen';
+import { RESTAURANT_CONFIG } from './config/restaurant.config';
 import { CartProvider, useCart } from './context/CartContext';
 import { CategoryId, Dish, formatKD, MENU_DISHES } from './data/menuData';
 
@@ -17,6 +18,109 @@ interface ToastState {
   id: number;
   message: string;
 }
+
+interface FlyingThumb {
+  id: number;
+  image: string;
+  startX: number;
+  startY: number;
+  targetX: number;
+  targetY: number;
+}
+
+const FlyingDishDisc: React.FC<{
+  flyer: FlyingThumb;
+  onArrive: (id: number) => void;
+}> = ({ flyer, onArrive }) => {
+  const elRef = useRef<HTMLDivElement | null>(null);
+  const settledRef = useRef(false);
+
+  useEffect(() => {
+    const el = elRef.current;
+    const finish = () => {
+      if (settledRef.current) return;
+      settledRef.current = true;
+      onArrive(flyer.id);
+    };
+
+    if (!el || typeof el.animate !== 'function') {
+      const fallback = window.setTimeout(finish, 650);
+      return () => window.clearTimeout(fallback);
+    }
+
+    const { startX, startY, targetX, targetY } = flyer;
+    const dx = targetX - startX;
+    const viewportW = typeof window !== 'undefined' ? window.innerWidth : 390;
+
+    // Curve control point: lift above the chord and bow slightly inward when nearly vertical
+    const horizontalBow =
+      Math.abs(dx) < 90 ? (startX > viewportW / 2 ? -54 : 54) : 0;
+    const ctrlX = (startX + targetX) / 2 + horizontalBow;
+    const ctrlY = Math.max(
+      16,
+      Math.min(startY - 68, (startY + targetY) / 2 - 88)
+    );
+
+    const steps = 14;
+    const keyframes: Keyframe[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const inv = 1 - t;
+      const x = inv * inv * startX + 2 * inv * t * ctrlX + t * t * targetX;
+      const y = inv * inv * startY + 2 * inv * t * ctrlY + t * t * targetY;
+
+      let scale: number;
+      if (t <= 0.16) {
+        // Gentle lift-off pop from the mobile cart badge
+        scale = 0.88 + (t / 0.16) * 0.2;
+      } else {
+        const shrinkProgress = (t - 0.16) / 0.84;
+        scale = 1.08 - shrinkProgress * 0.8;
+      }
+
+      const opacity = t < 0.72 ? 1 : 1 - ((t - 0.72) / 0.28) * 0.86;
+
+      keyframes.push({
+        transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
+        opacity: Number(opacity.toFixed(3)),
+      });
+    }
+
+    const anim = el.animate(keyframes, {
+      duration: 650,
+      easing: 'ease-in-out',
+      fill: 'forwards',
+    });
+
+    anim.onfinish = finish;
+    anim.oncancel = finish;
+    const safetyTimer = window.setTimeout(finish, 720);
+
+    return () => {
+      window.clearTimeout(safetyTimer);
+      anim.cancel();
+    };
+  }, [flyer, onArrive]);
+
+  return (
+    <div
+      ref={elRef}
+      aria-hidden="true"
+      className="pointer-events-none fixed left-0 top-0 z-[70] -ml-5 -mt-5 h-10 w-10 overflow-hidden rounded-full ring-2 ring-[var(--surface)]"
+      style={{
+        boxShadow: '0 10px 24px rgba(23, 48, 46, 0.28)',
+        transform: `translate3d(${flyer.startX}px, ${flyer.startY}px, 0) scale(0.88)`,
+        willChange: 'transform, opacity',
+      }}
+    >
+      <img
+        src={flyer.image}
+        alt=""
+        className="h-full w-full object-cover object-center"
+      />
+    </div>
+  );
+};
 
 type ActiveScreen = 'listing' | 'detail' | 'checkout' | 'confirmation';
 
@@ -48,11 +152,84 @@ const AppContent: React.FC = () => {
 
   // Add-to-cart toast feedback
   const [toast, setToast] = useState<ToastState | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
 
-  // Sync HTML dir and lang attributes for accessible RTL mirroring
+  // Mobile fly-to-cart thumbnails in flight + landing bump counter
+  const [flyers, setFlyers] = useState<FlyingThumb[]>([]);
+  const [landingBumpKey, setLandingBumpKey] = useState<number>(0);
+  const nextFlyerIdRef = useRef<number>(1);
+
+  const showToastMessage = useCallback((message: string, durationMs = 2000) => {
+    const toastId = Date.now() + Math.random();
+    setToast({ id: toastId, message });
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast((curr) => (curr?.id === toastId ? null : curr));
+      toastTimerRef.current = null;
+    }, durationMs);
+  }, []);
+
+  const handleFlyerArrive = useCallback((id: number) => {
+    setFlyers((prev) => {
+      if (!prev.some((f) => f.id === id)) return prev;
+      return prev.filter((f) => f.id !== id);
+    });
+    setLandingBumpKey((k) => k + 1);
+  }, []);
+
+  const handleMobileQuickAdd = useCallback(
+    (dish: Dish, sourceRect: DOMRect) => {
+      addItem(dish, 1);
+
+      showToastMessage(
+        lang === 'ar' ? 'تمت الإضافة إلى السلة' : 'Added to cart',
+        1800
+      );
+
+      const reducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const targetBtn =
+        typeof document !== 'undefined'
+          ? document.querySelector<HTMLElement>(
+              '[data-header-cart-button="true"]'
+            )
+          : null;
+
+      if (reducedMotion || !targetBtn) {
+        setLandingBumpKey((k) => k + 1);
+        return;
+      }
+
+      const targetRect = targetBtn.getBoundingClientRect();
+      const id = nextFlyerIdRef.current++;
+
+      setFlyers((prev) => [
+        ...prev,
+        {
+          id,
+          image: dish.image,
+          startX: sourceRect.left + sourceRect.width / 2,
+          startY: sourceRect.top + sourceRect.height / 2,
+          targetX: targetRect.left + targetRect.width / 2,
+          targetY: targetRect.top + targetRect.height / 2,
+        },
+      ]);
+    },
+    [addItem, lang, showToastMessage]
+  );
+
+  // Sync HTML dir, lang, and document title from shared restaurant config
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title =
+      lang === 'ar'
+        ? `${RESTAURANT_CONFIG.name.ar} · قائمة الطلب`
+        : `${RESTAURANT_CONFIG.name.en} · Online Ordering Menu`;
   }, [lang]);
 
   const filteredDishes = useMemo(() => {
@@ -100,11 +277,7 @@ const AppContent: React.FC = () => {
             'en'
           )}`;
 
-    const toastId = Date.now();
-    setToast({ id: toastId, message: msg });
-    window.setTimeout(() => {
-      setToast((curr) => (curr?.id === toastId ? null : curr));
-    }, 2400);
+    showToastMessage(msg, 2400);
   };
 
   const handleOpenDetail = (dish: Dish) => {
@@ -160,8 +333,17 @@ const AppContent: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const isDetailViewportLocked =
+    (!showCover || isCoverExiting) && screen === 'detail';
+
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)] flex flex-col">
+    <div
+      className={`bg-[var(--bg)] text-[var(--ink)] flex flex-col ${
+        isDetailViewportLocked
+          ? 'h-[100dvh] max-h-[100dvh] overflow-hidden [@media(max-height:559px)]:h-auto [@media(max-height:559px)]:max-h-none [@media(max-height:559px)]:min-h-[100dvh] [@media(max-height:559px)]:overflow-visible'
+          : 'min-h-screen'
+      }`}
+    >
       {/* Cover (Welcome) Screen — rendered on initial load; listing renders underneath during exit so there is zero flash */}
       {showCover && (
         <CoverScreen
@@ -180,10 +362,18 @@ const AppContent: React.FC = () => {
             onToggleLang={handleToggleLang}
             onLogoClick={handleBackToListing}
             onOpenCart={() => setIsCartOpen(true)}
+            inFlightCount={flyers.length}
+            landingBumpKey={landingBumpKey}
           />
 
           {/* Active Screen Router */}
-          <div className="flex-1">
+          <div
+            className={`flex-1 ${
+              screen === 'detail'
+                ? 'flex min-h-0 flex-col overflow-hidden [@media(max-height:559px)]:overflow-visible'
+                : ''
+            }`}
+          >
             {screen === 'listing' && (
               <MenuListingScreen
                 dishes={filteredDishes}
@@ -193,6 +383,7 @@ const AppContent: React.FC = () => {
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
                 onOpenDetail={handleOpenDetail}
+                onMobileQuickAdd={handleMobileQuickAdd}
               />
             )}
 
@@ -205,7 +396,7 @@ const AppContent: React.FC = () => {
                 onNavigateIndex={handleNavigateDetail}
                 transitionDir={detailTransitionDir}
                 onAddToCart={handleAddToCart}
-                onOpenCart={() => setIsCartOpen(true)}
+                onNotify={(msg) => showToastMessage(msg, 2200)}
               />
             )}
 
@@ -236,6 +427,15 @@ const AppContent: React.FC = () => {
         onBrowseMenu={handleBackToListing}
         onProceedToCheckout={handleProceedToCheckout}
       />
+
+      {/* Mobile Fly-to-Cart Parabolic Arc Thumbnails */}
+      {flyers.map((flyer) => (
+        <FlyingDishDisc
+          key={flyer.id}
+          flyer={flyer}
+          onArrive={handleFlyerArrive}
+        />
+      ))}
 
       {/* Subtle Bottom Toast Confirmation on Add to Cart */}
       {toast && (

@@ -5,6 +5,8 @@ interface DishImageProps {
   alt: string;
   className?: string;
   imgClassName?: string;
+  focalPoint?: string;
+  fit?: 'cover' | 'contain';
   priority?: boolean;
 }
 
@@ -13,6 +15,8 @@ export const DishImage: React.FC<DishImageProps> = ({
   alt,
   className = '',
   imgClassName = '',
+  focalPoint,
+  fit = 'cover',
   priority = false,
 }) => {
   const [loaded, setLoaded] = useState(false);
@@ -42,7 +46,10 @@ export const DishImage: React.FC<DishImageProps> = ({
           decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setErrored(true)}
-          className={`h-full w-full object-cover transition-all duration-500 ${
+          style={{ objectPosition: focalPoint ?? 'center' }}
+          className={`block h-full w-full ${
+            fit === 'contain' ? 'object-contain' : 'object-cover'
+          } transition-all duration-500 ${
             loaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'
           } ${imgClassName}`}
         />

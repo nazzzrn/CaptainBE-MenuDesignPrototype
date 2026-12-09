@@ -1,4 +1,5 @@
 import React from 'react';
+import { RESTAURANT_CONFIG } from '../config/restaurant.config';
 import { formatKD } from '../data/menuData';
 import { PlacedOrderInfo } from './CheckoutScreen';
 
@@ -43,8 +44,8 @@ export const OrderConfirmationScreen: React.FC<
 
         <p className="mt-2 max-w-sm text-sm sm:text-[15px] leading-relaxed text-[var(--muted)]">
           {lang === 'ar'
-            ? 'وصل طلبك إلى مطبخ كورنر كافيه وجاري تحضيره الآن.'
-            : 'Your order has been sent straight to the Corner Café kitchen and is now being prepared.'}
+            ? `وصل طلبك إلى مطبخ ${RESTAURANT_CONFIG.name.ar} وجاري تحضيره الآن.`
+            : `Your order has been sent straight to the ${RESTAURANT_CONFIG.name.en} kitchen and is now being prepared.`}
         </p>
 
         {/* Order Number & Summary Tile (CaptainBE Soft Sand Stat Tile + Mono Order Number) */}

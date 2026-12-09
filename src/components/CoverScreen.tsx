@@ -1,4 +1,8 @@
 import React, { useEffect, useRef } from 'react';
+import {
+  getRestaurantPillText,
+  RESTAURANT_CONFIG,
+} from '../config/restaurant.config';
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons';
 
 interface CoverScreenProps {
@@ -132,8 +136,12 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
   onStartOrdering,
 }) => {
   const CtaArrow = lang === 'ar' ? ArrowLeftIcon : ArrowRightIcon;
+  const RestaurantLogo = RESTAURANT_CONFIG.Logo;
+  const pillText = getRestaurantPillText(RESTAURANT_CONFIG, lang);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const textBlockRef = useRef<HTMLDivElement | null>(null);
   const cardRefs = useRef<Array<HTMLDivElement | null>>([]);
   const isHoveredRef = useRef<boolean>(false);
   const phaseRef = useRef<number>(0);
@@ -147,7 +155,21 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
     let metrics = getCylinderMetrics(window.innerWidth);
 
     const applyStageMetrics = () => {
-      metrics = getCylinderMetrics(window.innerWidth);
+      const base = getCylinderMetrics(window.innerWidth);
+      // Fit the carousel into the vertical space left between the text block and footer
+      const mainH = mainRef.current?.clientHeight ?? window.innerHeight;
+      const textH = textBlockRef.current?.offsetHeight ?? 0;
+      const availH = mainH - textH - 12;
+      const scale = Math.max(0.4, Math.min(1, availH / base.stageH));
+      metrics = {
+        radius: base.radius * scale,
+        perspective: base.perspective * scale,
+        zBase: base.zBase * scale,
+        cardW: base.cardW * scale,
+        cardH: base.cardH * scale,
+        stepDeg: base.stepDeg,
+        stageH: base.stageH * scale,
+      };
       if (stageRef.current) {
         stageRef.current.style.perspective = `${metrics.perspective}px`;
         stageRef.current.style.height = `${metrics.stageH}px`;
@@ -234,17 +256,20 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
     };
   }, [lang]);
 
+  const coverThemeStyles: React.CSSProperties = {
+    ...(RESTAURANT_CONFIG.theme as React.CSSProperties),
+    background:
+      lang === 'ar'
+        ? 'radial-gradient(ellipse 75% 65% at 50% 62%, var(--cover-radial-center) 0%, transparent 70%), radial-gradient(ellipse 60% 55% at 85% 15%, var(--cover-radial-corner) 0%, transparent 65%), linear-gradient(225deg, var(--cover-grad-start) 0%, var(--cover-grad-mid1) 42%, var(--cover-grad-mid2) 82%, var(--cover-grad-end) 100%)'
+        : 'radial-gradient(ellipse 75% 65% at 50% 62%, var(--cover-radial-center) 0%, transparent 70%), radial-gradient(ellipse 60% 55% at 15% 15%, var(--cover-radial-corner) 0%, transparent 65%), linear-gradient(135deg, var(--cover-grad-start) 0%, var(--cover-grad-mid1) 42%, var(--cover-grad-mid2) 82%, var(--cover-grad-end) 100%)',
+  };
+
   return (
     <div
       className={`fixed inset-0 z-50 flex h-[100dvh] max-h-[100dvh] w-full flex-col justify-between overflow-hidden text-[var(--on-deep)] select-none ${
         isExiting ? 'animate-cover-exit' : ''
       }`}
-      style={{
-        background:
-          lang === 'ar'
-            ? 'radial-gradient(ellipse 75% 65% at 50% 62%, rgba(43, 165, 156, 0.38) 0%, transparent 70%), radial-gradient(ellipse 60% 55% at 85% 15%, rgba(14, 124, 123, 0.3) 0%, transparent 65%), linear-gradient(225deg, #0a1817 0%, #132e2c 42%, #0e5857 82%, #0e7c7b 100%)'
-            : 'radial-gradient(ellipse 75% 65% at 50% 62%, rgba(43, 165, 156, 0.38) 0%, transparent 70%), radial-gradient(ellipse 60% 55% at 15% 15%, rgba(14, 124, 123, 0.3) 0%, transparent 65%), linear-gradient(135deg, #0a1817 0%, #132e2c 42%, #0e5857 82%, #0e7c7b 100%)',
-      }}
+      style={coverThemeStyles}
     >
       {/* Subtle luminous highlight & faint dot texture */}
       <div
@@ -268,17 +293,13 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
         />
       </div>
 
-      {/* Top Bar: Official Reverse CaptainBE Wordmark + Arabic/English Toggle (No Cart Icon) */}
+      {/* Top Bar: Restaurant Brand Logo (from config) + Arabic/English Toggle (No Cart Icon) */}
       <header className="relative z-20 mx-auto flex w-full max-w-[1180px] shrink-0 items-center justify-between px-5 pt-4 sm:px-8 sm:pt-6">
         <div
           className="animate-cover-stagger flex items-center"
           style={{ animationDelay: '40ms' }}
         >
-          <img
-            src="/brand/captainbe-logo-reverse.svg"
-            alt="CaptainBE"
-            className="h-7 w-auto sm:h-8"
-          />
+          <RestaurantLogo className="h-8 sm:h-9 w-auto" />
         </div>
 
         <div
@@ -301,19 +322,21 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
       </header>
 
       {/* Center Stage: Eyebrow + Headline + CTA Above Full-Width 3D Curved Auto-Scrolling Ribbon */}
-      <main className="relative z-10 flex w-full flex-1 flex-col items-center justify-center">
+      <main
+        ref={mainRef}
+        className="relative z-10 flex min-h-0 w-full flex-1 flex-col items-center justify-center overflow-hidden"
+      >
         {/* Centered Hero Text & CTA Block */}
-        <div className="relative z-30 mx-auto flex max-w-[680px] flex-col items-center px-5 text-center">
-          {/* Restaurant Name Eyebrow */}
+        <div
+          ref={textBlockRef}
+          className="relative z-30 mx-auto flex max-w-[680px] shrink-0 flex-col items-center px-5 text-center"
+        >
+          {/* Restaurant Name Eyebrow (driven by restaurant.config.tsx) */}
           <p
             className="animate-cover-stagger inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-white/18 bg-white/8 px-3.5 py-1 text-xs sm:text-[13px] font-semibold tracking-wide text-[var(--lagoon-light)] backdrop-blur-xs"
             style={{ animationDelay: '110ms' }}
           >
-            <span>
-              {lang === 'ar'
-                ? 'كورنر كافيه · السالمية'
-                : 'Corner Café · Salmiya'}
-            </span>
+            <span>{pillText}</span>
           </p>
 
           {/* Large Display Headline */}
@@ -402,19 +425,27 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
         </div>
       </main>
 
-      {/* Bottom Two-Line Footer */}
+      {/* Bottom Two-Line Footer: Service Modes + Noticeable "Powered by CaptainBE" Credit */}
       <footer
-        className="animate-cover-stagger relative z-20 mx-auto flex w-full max-w-[1180px] shrink-0 flex-col items-center justify-center gap-1 px-5 pb-3.5 sm:px-8 sm:pb-5 text-center"
+        className="animate-cover-stagger relative z-20 mx-auto flex w-full max-w-[1180px] shrink-0 flex-col items-center justify-center gap-2 px-5 pb-3.5 sm:px-8 sm:pb-5 text-center"
         style={{ animationDelay: '400ms' }}
       >
-        <p className="text-xs sm:text-[13px] font-medium tracking-wide text-white/70">
+        <p className="text-xs sm:text-[13px] font-medium tracking-wide text-white/72">
           {lang === 'ar'
             ? 'محلي · سفري · توصيل'
             : 'Dine-in · Takeaway · Delivery'}
         </p>
-        <p className="text-[11px] sm:text-xs font-normal tracking-wide text-white/45">
-          {lang === 'ar' ? 'مشغّل بواسطة CaptainBE' : 'Powered by CaptainBE'}
-        </p>
+
+        <div className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-white/15 bg-white/[0.07] px-3.5 py-1.5 backdrop-blur-xs">
+          <span className="text-xs sm:text-[12.5px] font-light tracking-wide text-white/80">
+            {lang === 'ar' ? 'مشغّل بواسطة' : 'Powered by'}
+          </span>
+          <img
+            src="/brand/captainbe-logo-reverse.svg"
+            alt="CaptainBE"
+            className="h-[15px] sm:h-[17px] w-auto opacity-95"
+          />
+        </div>
       </footer>
     </div>
   );

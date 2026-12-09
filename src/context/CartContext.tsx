@@ -8,11 +8,6 @@ export interface CartItem {
   quantity: number;
 }
 
-interface RemovedSnapshot {
-  item: CartItem;
-  index: number;
-}
-
 interface CartContextValue {
   items: CartItem[];
   totalItems: number;
@@ -20,12 +15,9 @@ interface CartContextValue {
   deliveryFeeKD: number;
   grandTotalKD: number;
   cartBumpKey: number;
-  lastRemoved: RemovedSnapshot | null;
   addItem: (dish: Dish, quantity: number) => void;
   updateQuantity: (dishId: string, nextQuantity: number) => void;
   removeItem: (dishId: string) => void;
-  undoRemove: () => void;
-  dismissUndo: () => void;
   clearCart: () => void;
 }
 
@@ -36,7 +28,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
 }) => {
   const [items, setItems] = useState<CartItem[]>([]);
   const [cartBumpKey, setCartBumpKey] = useState<number>(0);
-  const [lastRemoved, setLastRemoved] = useState<RemovedSnapshot | null>(null);
 
   const addItem = useCallback((dish: Dish, quantity: number) => {
     if (quantity <= 0) return;
@@ -55,12 +46,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   }, []);
 
   const removeItem = useCallback((dishId: string) => {
-    setItems((prev) => {
-      const idx = prev.findIndex((i) => i.dish.id === dishId);
-      if (idx === -1) return prev;
-      setLastRemoved({ item: prev[idx], index: idx });
-      return prev.filter((i) => i.dish.id !== dishId);
-    });
+    setItems((prev) => prev.filter((i) => i.dish.id !== dishId));
     setCartBumpKey((k) => k + 1);
   }, []);
 
@@ -82,34 +68,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
     [removeItem]
   );
 
-  const undoRemove = useCallback(() => {
-    if (!lastRemoved) return;
-    const { item, index } = lastRemoved;
-    setItems((prev) => {
-      const existingIdx = prev.findIndex((i) => i.dish.id === item.dish.id);
-      if (existingIdx !== -1) {
-        return prev.map((entry, idx) =>
-          idx === existingIdx
-            ? { ...entry, quantity: entry.quantity + item.quantity }
-            : entry
-        );
-      }
-      const next = [...prev];
-      const insertAt = Math.min(index, next.length);
-      next.splice(insertAt, 0, item);
-      return next;
-    });
-    setLastRemoved(null);
-    setCartBumpKey((k) => k + 1);
-  }, [lastRemoved]);
-
-  const dismissUndo = useCallback(() => {
-    setLastRemoved(null);
-  }, []);
-
   const clearCart = useCallback(() => {
     setItems([]);
-    setLastRemoved(null);
     setCartBumpKey((k) => k + 1);
   }, []);
 
@@ -138,12 +98,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
       deliveryFeeKD,
       grandTotalKD,
       cartBumpKey,
-      lastRemoved,
       addItem,
       updateQuantity,
       removeItem,
-      undoRemove,
-      dismissUndo,
       clearCart,
     }),
     [
@@ -153,12 +110,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
       deliveryFeeKD,
       grandTotalKD,
       cartBumpKey,
-      lastRemoved,
       addItem,
       updateQuantity,
       removeItem,
-      undoRemove,
-      dismissUndo,
       clearCart,
     ]
   );

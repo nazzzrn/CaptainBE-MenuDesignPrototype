@@ -9,6 +9,7 @@ export type CategoryId =
   | 'juices'
   | 'milkshakes'
   | 'mojitos'
+  | 'soft-drinks'
   | 'tea';
 
 export interface Category {
@@ -50,6 +51,8 @@ export interface Dish {
   reviewCount: number;
   prepMinutes: number;
   image: string;
+  /** Optional CSS object-position value (e.g. "50% 35%") to shift crop focus */
+  focalPoint?: string;
   nutrition: DishNutrition;
 }
 
@@ -67,6 +70,7 @@ export const CATEGORIES: Category[] = [
   { id: 'juices', label: { en: 'Juices', ar: 'عصائر طازجة' } },
   { id: 'milkshakes', label: { en: 'Milkshakes', ar: 'ميلك شيك' } },
   { id: 'mojitos', label: { en: 'Mojitos', ar: 'موهيتو' } },
+  { id: 'soft-drinks', label: { en: 'Soft Drinks', ar: 'مشروبات غازية' } },
   { id: 'tea', label: { en: 'Tea', ar: 'شاي وكرك' } },
 ];
 
@@ -385,6 +389,32 @@ export const MENU_DISHES: Dish[] = [
     prepMinutes: 3,
     image: '/images/dishes/karak-tea.jpg',
     nutrition: { protein: '4g', carbs: '18g', fats: '4g' },
+  },
+  {
+    id: 'sparkling-berry-soda',
+    category: 'soft-drinks',
+    name: {
+      en: 'Sparkling Berry Soda',
+      ar: 'صودا التوت الفوارة',
+    },
+    subtitle: {
+      en: '330 ml · Served Ice-Cold',
+      ar: '٣٣٠ مل · تقدم مثلجة',
+    },
+    shortDescription: {
+      en: 'Chilled sparkling soda with mixed berries and a squeeze of lime.',
+      ar: 'صودا فوارة مثلجة مع توت مشكل وعصرة ليمون.',
+    },
+    fullDescription: {
+      en: 'Crisp sparkling water with a mixed berry syrup, fresh berries and a squeeze of lime, served over ice. A light, fizzy partner for any burger or combo.',
+      ar: 'مياه فوارة مع شراب التوت المشكل وحبات توت طازجة وعصرة ليمون، تقدم مع الثلج. مشروب خفيف ومنعش مع أي وجبة.',
+    },
+    priceKD: 0.5,
+    rating: 4.6,
+    reviewCount: 88,
+    prepMinutes: 2,
+    image: '/images/dishes/extra-berry-drink.jpg',
+    nutrition: { protein: '0g', carbs: '28g', fats: '0g' },
   },
 ];
 
