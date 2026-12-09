@@ -413,7 +413,7 @@ export const MenuListingScreen: React.FC<MenuListingScreenProps> = ({
 
         {/* Responsive Dish Grid: 2 col vertical (mobile <768px) -> 3 col side-by-side (tablet md) -> 4 col side-by-side (desktop lg+) */}
         {dishes.length > 0 ? (
-          <div className="grid grid-cols-2 items-stretch gap-[9px] md:grid-cols-3 md:gap-5 lg:grid-cols-4 lg:gap-5">
+          <div className="grid grid-cols-2 items-stretch gap-x-3.5 gap-y-5 md:grid-cols-3 md:gap-6 lg:grid-cols-4 lg:gap-6">
             {dishes.map((dish) => (
               <DishCard
                 key={dish.id}

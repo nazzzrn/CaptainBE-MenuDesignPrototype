@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { CartDrawer } from './components/CartDrawer';
 import {
   CheckoutScreen,
@@ -42,15 +43,20 @@ const FlyingDishDisc: React.FC<{
 
   useEffect(() => {
     const el = elRef.current;
+    let effectCleanedUp = false;
+
     const finish = () => {
-      if (settledRef.current) return;
+      if (effectCleanedUp || settledRef.current) return;
       settledRef.current = true;
       onArrive(flyer.id);
     };
 
     if (!el || typeof el.animate !== 'function') {
-      const fallback = window.setTimeout(finish, 650);
-      return () => window.clearTimeout(fallback);
+      const fallback = window.setTimeout(finish, 680);
+      return () => {
+        effectCleanedUp = true;
+        window.clearTimeout(fallback);
+      };
     }
 
     const { startX, startY, targetX, targetY } = flyer;
@@ -59,14 +65,14 @@ const FlyingDishDisc: React.FC<{
 
     // Curve control point: lift above the chord and bow slightly inward when nearly vertical
     const horizontalBow =
-      Math.abs(dx) < 90 ? (startX > viewportW / 2 ? -54 : 54) : 0;
+      Math.abs(dx) < 90 ? (startX > viewportW / 2 ? -56 : 56) : 0;
     const ctrlX = (startX + targetX) / 2 + horizontalBow;
     const ctrlY = Math.max(
-      16,
-      Math.min(startY - 68, (startY + targetY) / 2 - 88)
+      18,
+      Math.min(startY - 72, (startY + targetY) / 2 - 92)
     );
 
-    const steps = 14;
+    const steps = 16;
     const keyframes: Keyframe[] = [];
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
@@ -76,14 +82,13 @@ const FlyingDishDisc: React.FC<{
 
       let scale: number;
       if (t <= 0.16) {
-        // Gentle lift-off pop from the mobile cart badge
-        scale = 0.88 + (t / 0.16) * 0.2;
+        scale = 0.9 + (t / 0.16) * 0.22;
       } else {
         const shrinkProgress = (t - 0.16) / 0.84;
-        scale = 1.08 - shrinkProgress * 0.8;
+        scale = 1.12 - shrinkProgress * 0.82;
       }
 
-      const opacity = t < 0.72 ? 1 : 1 - ((t - 0.72) / 0.28) * 0.86;
+      const opacity = t < 0.74 ? 1 : 1 - ((t - 0.74) / 0.26) * 0.84;
 
       keyframes.push({
         transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`,
@@ -92,29 +97,32 @@ const FlyingDishDisc: React.FC<{
     }
 
     const anim = el.animate(keyframes, {
-      duration: 650,
+      duration: 680,
       easing: 'ease-in-out',
       fill: 'forwards',
     });
 
     anim.onfinish = finish;
-    anim.oncancel = finish;
-    const safetyTimer = window.setTimeout(finish, 720);
+    const safetyTimer = window.setTimeout(finish, 760);
 
     return () => {
+      effectCleanedUp = true;
       window.clearTimeout(safetyTimer);
+      anim.onfinish = null;
       anim.cancel();
     };
   }, [flyer, onArrive]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
       ref={elRef}
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[70] -ml-5 -mt-5 h-10 w-10 overflow-hidden rounded-full ring-2 ring-[var(--surface)]"
+      className="pointer-events-none fixed left-0 top-0 z-[9999] -ml-[22px] -mt-[22px] h-[44px] w-[44px] overflow-hidden rounded-full ring-2 ring-white"
       style={{
-        boxShadow: '0 10px 24px rgba(23, 48, 46, 0.28)',
-        transform: `translate3d(${flyer.startX}px, ${flyer.startY}px, 0) scale(0.88)`,
+        boxShadow: '0 10px 26px rgba(23, 48, 46, 0.34)',
+        transform: `translate3d(${flyer.startX}px, ${flyer.startY}px, 0) scale(0.9)`,
         willChange: 'transform, opacity',
       }}
     >
@@ -123,7 +131,8 @@ const FlyingDishDisc: React.FC<{
         alt=""
         className="h-full w-full object-cover object-center"
       />
-    </div>
+    </div>,
+    document.body
   );
 };
 

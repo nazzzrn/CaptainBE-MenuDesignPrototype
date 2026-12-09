@@ -75,18 +75,17 @@ export const DishCard: React.FC<DishCardProps> = ({
       : 'Add to cart';
 
   const cartCircleStateClass = isInCart
-    ? 'bg-[var(--lagoon)] text-[var(--on-lagoon)] hover:brightness-110'
-    : 'bg-[color-mix(in_srgb,var(--lagoon)_16%,var(--surface))] text-[var(--lagoon)] hover:bg-[color-mix(in_srgb,var(--lagoon)_26%,var(--surface))]';
+    ? 'bg-[var(--lagoon)] text-[var(--on-lagoon)] shadow-[0_6px_18px_rgba(14,124,123,0.42)] hover:brightness-110'
+    : 'bg-[color-mix(in_srgb,var(--lagoon)_28%,var(--surface))] border-[1.5px] border-[var(--lagoon)]/65 text-[var(--lagoon-text)] shadow-[0_6px_16px_rgba(14,124,123,0.28)] hover:bg-[color-mix(in_srgb,var(--lagoon)_38%,var(--surface))]';
 
   return (
     <>
-      {/* ================= MOBILE VERTICAL CARD (< 768px) ================= */}
+      {/* ================= MOBILE VERTICAL ITEM (< 768px, borderless directly on page bg) ================= */}
       <article
         onClick={() => onOpenDetail(dish)}
-        className="group relative flex md:hidden h-full w-full flex-col overflow-visible rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-[var(--card-pad)] transition-colors duration-200 active:scale-[0.99] cursor-pointer"
-        style={{ boxShadow: 'var(--shadow-card)' }}
+        className="group relative flex md:hidden h-full w-full flex-col overflow-visible bg-transparent transition-transform duration-200 active:scale-[0.99] cursor-pointer"
       >
-        {/* 44x44px invisible touch hit-area; visual 31px round badge overlaps card & image top-end corner */}
+        {/* 44x44px invisible touch hit-area; visual 36px highlighted round badge with playful tilt */}
         <button
           type="button"
           onClick={(e) => handleCartTap(e, mobileCartCircleRef)}
@@ -95,19 +94,23 @@ export const DishCard: React.FC<DishCardProps> = ({
         >
           <span
             ref={mobileCartCircleRef}
-            className={`relative flex h-[31px] w-[31px] items-center justify-center rounded-full ring-[2.5px] ring-[var(--bg)] shadow-md transition-all duration-150 active:scale-90 ${cartCircleStateClass}`}
+            className={`relative flex h-10 w-10 items-center justify-center rounded-full ring-[2.5px] ring-[var(--bg)] transition-all duration-150 active:scale-90 ${cartCircleStateClass}`}
           >
             {showAddedCheck ? (
-              <CheckIcon size={15} className="animate-mobile-check" />
+              <CheckIcon size={19} strokeWidth={2.3} className="animate-mobile-check" />
             ) : (
-              <CartIcon size={15} />
+              <CartIcon
+                size={20}
+                strokeWidth={2.25}
+                className="-rotate-12 rtl:rotate-12 transition-transform duration-200 group-hover:-rotate-6 rtl:group-hover:rotate-6"
+              />
             )}
 
             {isInCart && (
               <span
                 key={itemQtyInCart}
                 aria-hidden="true"
-                className="animate-badge-pop absolute -top-1.5 -start-1.5 inline-flex min-h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[var(--deep)] px-1 font-display-brand text-[10px] font-bold leading-none text-[var(--on-deep)] ring-[1.5px] ring-[var(--bg)]"
+                className="animate-badge-pop absolute -top-1.5 -start-1.5 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--deep)] px-1 font-display-brand text-[10px] font-bold leading-none text-[var(--on-deep)] ring-[1.5px] ring-[var(--bg)]"
               >
                 {itemQtyInCart}
               </span>
@@ -116,7 +119,10 @@ export const DishCard: React.FC<DishCardProps> = ({
         </button>
 
         {/* Strict 1:1 Square Dish Image */}
-        <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-[14px]">
+        <div
+          className="relative aspect-square w-full shrink-0 overflow-hidden rounded-[16px]"
+          style={{ boxShadow: 'var(--shadow-card)' }}
+        >
           <div className="absolute inset-0">
             <DishImage
               src={dish.image}
@@ -127,13 +133,13 @@ export const DishCard: React.FC<DishCardProps> = ({
           </div>
         </div>
 
-        {/* Compact Single Bottom Row: Aligned flush with image edges (--card-pad), 9px top gap */}
-        <div className="mt-[9px] flex flex-1 items-center justify-between gap-1.5">
+        {/* Compact Single Bottom Row: Fixed 2-line Name + Price on Start, Small Round Arrow Vertically Centered on End */}
+        <div className="mt-2.5 flex flex-1 items-center justify-between gap-1.5 px-0.5">
           <div className="flex min-w-0 flex-1 flex-col justify-center">
-            <h3 className="line-clamp-2 min-h-[2.48em] font-display-brand text-[13px] font-semibold leading-[1.24] text-[var(--ink)]">
+            <h3 className="line-clamp-2 min-h-[2.48em] font-display-brand text-[13.5px] font-semibold leading-[1.24] text-[var(--ink)]">
               {dish.name[lang]}
             </h3>
-            <span className="mt-1 font-display-brand text-[12.5px] font-bold leading-tight text-[var(--lagoon-text)]">
+            <span className="mt-1 font-display-brand text-[13px] font-bold leading-tight text-[var(--lagoon-text)]">
               {formatKD(dish.priceKD, lang)}
             </span>
           </div>
@@ -149,41 +155,44 @@ export const DishCard: React.FC<DishCardProps> = ({
                 ? `افتح صفحة ${dish.name.ar}`
                 : `Open ${dish.name.en} details`
             }
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--ink)] transition-colors hover:border-[var(--lagoon)] hover:text-[var(--lagoon)] active:scale-90 cursor-pointer"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)]/75 text-[var(--ink)] transition-colors hover:border-[var(--lagoon)] hover:text-[var(--lagoon)] active:scale-90 cursor-pointer"
           >
             <ArrowChevron size={15} />
           </button>
         </div>
       </article>
 
-      {/* ================= TABLET & DESKTOP HORIZONTAL CARD (>= 768px) ================= */}
+      {/* ================= TABLET & DESKTOP HORIZONTAL ITEM (>= 768px, borderless directly on page bg) ================= */}
       <article
         onClick={() => onOpenDetail(dish)}
-        className="group relative hidden md:flex h-[164px] w-full items-stretch overflow-visible rounded-[var(--radius-lg)] border border-[var(--line)] bg-[var(--surface)] transition-all duration-200 hover:border-[var(--lagoon)]/50 hover:-translate-y-0.5 cursor-pointer"
-        style={{ boxShadow: 'var(--shadow-card)' }}
+        className="group relative hidden md:flex h-[156px] w-full items-stretch overflow-visible bg-transparent transition-transform duration-200 hover:-translate-y-0.5 cursor-pointer"
       >
-        {/* Top-End Corner Cart Button on Desktop/Tablet (half over card, half outside, cut-out ring) */}
+        {/* Top-End Corner Cart Button on Desktop/Tablet (bigger, highlighted, playful tilt) */}
         <button
           type="button"
           onClick={(e) => handleCartTap(e, desktopCartCircleRef)}
           aria-label={cartAriaLabel}
-          className="absolute -top-[12px] -end-[12px] z-20 flex h-11 w-11 items-start justify-end rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lagoon)] cursor-pointer"
+          className="absolute -top-[10px] -end-[10px] z-20 flex h-11 w-11 items-start justify-end rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lagoon)] cursor-pointer"
         >
           <span
             ref={desktopCartCircleRef}
-            className={`relative flex h-[32px] w-[32px] items-center justify-center rounded-full ring-[2.5px] ring-[var(--bg)] shadow-md transition-all duration-150 hover:scale-105 active:scale-90 ${cartCircleStateClass}`}
+            className={`relative flex h-10 w-10 items-center justify-center rounded-full ring-[2.5px] ring-[var(--bg)] transition-all duration-150 hover:scale-105 active:scale-90 ${cartCircleStateClass}`}
           >
             {showAddedCheck ? (
-              <CheckIcon size={15} className="animate-mobile-check" />
+              <CheckIcon size={19} strokeWidth={2.3} className="animate-mobile-check" />
             ) : (
-              <CartIcon size={15} />
+              <CartIcon
+                size={20}
+                strokeWidth={2.25}
+                className="-rotate-12 rtl:rotate-12 transition-transform duration-200 group-hover:-rotate-6 rtl:group-hover:rotate-6"
+              />
             )}
 
             {isInCart && (
               <span
                 key={itemQtyInCart}
                 aria-hidden="true"
-                className="animate-badge-pop absolute -top-1.5 -start-1.5 inline-flex min-h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[var(--deep)] px-1 font-display-brand text-[10px] font-bold leading-none text-[var(--on-deep)] ring-[1.5px] ring-[var(--bg)]"
+                className="animate-badge-pop absolute -top-1.5 -start-1.5 inline-flex min-h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[var(--deep)] px-1 font-display-brand text-[10px] font-bold leading-none text-[var(--on-deep)] ring-[1.5px] ring-[var(--bg)]"
               >
                 {itemQtyInCart}
               </span>
@@ -191,8 +200,11 @@ export const DishCard: React.FC<DishCardProps> = ({
           </span>
         </button>
 
-        {/* Fixed ~41% Width & Full Card Height Image Area */}
-        <div className="relative h-full w-[41%] shrink-0 overflow-hidden rounded-[18px]">
+        {/* Fixed ~44% Width & Full Height Rounded Dish Image */}
+        <div
+          className="relative h-full w-[44%] shrink-0 overflow-hidden rounded-[18px]"
+          style={{ boxShadow: 'var(--shadow-card)' }}
+        >
           <div className="absolute inset-0">
             <DishImage
               src={dish.image}
@@ -204,13 +216,13 @@ export const DishCard: React.FC<DishCardProps> = ({
           </div>
         </div>
 
-        {/* ~59% Text & Bottom-End Arrow Area */}
-        <div className="relative flex min-w-0 flex-1 flex-col justify-center gap-2 py-3.5 ps-3.5 pe-7">
-          <h3 className="line-clamp-2 min-h-[2.6em] font-display-brand text-[14px] font-semibold leading-[1.3] text-[var(--ink)] transition-colors group-hover:text-[var(--lagoon-text)]">
+        {/* ~56% Text & Bottom-End Arrow Area */}
+        <div className="relative flex min-w-0 flex-1 flex-col justify-center gap-2 py-3 ps-3.5 pe-7">
+          <h3 className="line-clamp-2 min-h-[2.6em] font-display-brand text-[14.5px] font-semibold leading-[1.3] text-[var(--ink)] transition-colors group-hover:text-[var(--lagoon-text)]">
             {dish.name[lang]}
           </h3>
 
-          <span className="font-display-brand text-[13.5px] font-bold text-[var(--lagoon-text)]">
+          <span className="font-display-brand text-[14px] font-bold text-[var(--lagoon-text)]">
             {formatKD(dish.priceKD, lang)}
           </span>
 
@@ -226,7 +238,7 @@ export const DishCard: React.FC<DishCardProps> = ({
                 ? `افتح صفحة ${dish.name.ar}`
                 : `Open ${dish.name.en} details`
             }
-            className="absolute bottom-2.5 end-2 inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-[var(--ink)] transition-all group-hover:text-[var(--lagoon)] group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 active:scale-92 cursor-pointer"
+            className="absolute bottom-2 end-1.5 inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-[var(--ink)] transition-all group-hover:text-[var(--lagoon)] group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 active:scale-92 cursor-pointer"
           >
             <ArrowChevron size={18} />
           </button>
