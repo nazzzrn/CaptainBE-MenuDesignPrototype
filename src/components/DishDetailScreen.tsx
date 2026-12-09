@@ -434,7 +434,7 @@ export const DishDetailScreen: React.FC<DishDetailScreenProps> = ({
                 }
                 className={`inline-flex h-[50px] min-h-[50px] sm:h-[52px] sm:min-h-[52px] flex-1 items-center justify-center whitespace-nowrap rounded-[var(--radius-pill)] px-4 sm:px-6 font-display-brand text-[15px] sm:text-base font-semibold transition-colors duration-200 ${
                   buttonState === 'added'
-                    ? 'border border-[var(--lagoon)]/45 bg-[color-mix(in_srgb,var(--lagoon)_12%,var(--surface))] text-[var(--lagoon-text)] cursor-default'
+                    ? 'border border-[var(--added-btn-border)] bg-[var(--added-btn-bg)] text-[var(--added-btn-fg)] cursor-default'
                     : 'bg-[var(--lagoon)] text-[var(--on-lagoon)] hover:brightness-105 active:scale-[0.985] cursor-pointer'
                 }`}
               >

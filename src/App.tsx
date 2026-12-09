@@ -16,7 +16,10 @@ import {
   DeliveryDetails,
   EMPTY_DELIVERY_DETAILS,
 } from './config/delivery.config';
-import { RESTAURANT_CONFIG } from './config/restaurant.config';
+import {
+  RESTAURANT_CONFIG,
+  ThemeVersion,
+} from './config/restaurant.config';
 import { CartProvider, useCart } from './context/CartContext';
 import { CategoryId, Dish, MENU_DISHES } from './data/menuData';
 
@@ -143,10 +146,26 @@ type ActiveScreen =
   | 'checkout'
   | 'confirmation';
 
+const THEME_STORAGE_KEY = 'karak-city-theme-version';
+
+function getInitialThemeVersion(): ThemeVersion {
+  if (typeof window === 'undefined') return 'v1';
+  const params = new URLSearchParams(window.location.search);
+  const qv = params.get('v');
+  if (qv === '2' || qv === 'v2') return 'v2';
+  if (qv === '1' || qv === 'v1') return 'v1';
+  const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+  if (saved === 'v2') return 'v2';
+  return 'v1';
+}
+
 const AppContent: React.FC = () => {
   const { addItem, clearCart } = useCart();
 
   const [lang, setLang] = useState<'en' | 'ar'>('en');
+  const [themeVersion, setThemeVersion] = useState<ThemeVersion>(
+    getInitialThemeVersion
+  );
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -245,6 +264,27 @@ const AppContent: React.FC = () => {
     },
     [addItem, lang, showToastMessage]
   );
+
+  // Sync data-theme attribute, URL ?v=1|2 query param, localStorage, and favicon
+  useEffect(() => {
+    document.documentElement.dataset.theme = themeVersion;
+    window.localStorage.setItem(THEME_STORAGE_KEY, themeVersion);
+
+    const url = new URL(window.location.href);
+    const paramVal = themeVersion === 'v2' ? '2' : '1';
+    if (url.searchParams.get('v') !== paramVal) {
+      url.searchParams.set('v', paramVal);
+      window.history.replaceState({}, '', url.toString());
+    }
+
+    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (favicon) {
+      favicon.href =
+        themeVersion === 'v2'
+          ? '/brand/karak-city-v2-logo.svg'
+          : '/brand/captainbe-favicon-32.png';
+    }
+  }, [themeVersion]);
 
   // Sync HTML dir, lang, and document title from shared restaurant config
   useEffect(() => {
@@ -404,17 +444,21 @@ const AppContent: React.FC = () => {
       {showCover && (
         <CoverScreen
           lang={lang}
+          themeVersion={themeVersion}
+          onChangeThemeVersion={setThemeVersion}
           isExiting={isCoverExiting}
           onToggleLang={handleToggleLang}
           onStartOrdering={handleStartOrdering}
         />
       )}
 
-      {/* Persistent CaptainBE Brand Header (hidden only while cover is fully opaque to avoid double focus stops) */}
+      {/* Persistent Brand Header (hidden only while cover is fully opaque to avoid double focus stops) */}
       {(!showCover || isCoverExiting) && (
         <>
           <Header
             lang={lang}
+            themeVersion={themeVersion}
+            onChangeThemeVersion={setThemeVersion}
             onToggleLang={handleToggleLang}
             onLogoClick={handleBackToListing}
             onOpenCart={() => setIsCartOpen(true)}

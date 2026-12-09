@@ -1,10 +1,16 @@
 import React from 'react';
-import { RESTAURANT_CONFIG } from '../config/restaurant.config';
+import {
+  RESTAURANT_CONFIG,
+  ThemeVersion,
+} from '../config/restaurant.config';
 import { useCart } from '../context/CartContext';
 import { CartIcon, SearchIcon } from './Icons';
+import { VersionSwitcher } from './VersionSwitcher';
 
 interface HeaderProps {
   lang: 'en' | 'ar';
+  themeVersion: ThemeVersion;
+  onChangeThemeVersion: (next: ThemeVersion) => void;
   onToggleLang: () => void;
   onLogoClick?: () => void;
   onOpenCart: () => void;
@@ -18,6 +24,8 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   lang,
+  themeVersion,
+  onChangeThemeVersion,
   onToggleLang,
   onLogoClick,
   onOpenCart,
@@ -30,6 +38,8 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const { totalItems } = useCart();
   const displayedItems = Math.max(0, totalItems - inFlightCount);
+  const ActiveLogo =
+    themeVersion === 'v2' ? RESTAURANT_CONFIG.LogoV2 : RESTAURANT_CONFIG.Logo;
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[var(--deep)] text-[var(--on-deep)] border-b border-white/10">
@@ -53,11 +63,17 @@ export const Header: React.FC<HeaderProps> = ({
                   : `${RESTAURANT_CONFIG.name.en} — Back to menu`
               }
             >
-              <RESTAURANT_CONFIG.Logo className="h-[30px] sm:h-[34px] w-auto select-none transition-opacity group-hover:opacity-90" />
+              <ActiveLogo
+                className={
+                  themeVersion === 'v2'
+                    ? 'h-[36px] sm:h-[40px] w-auto select-none transition-opacity group-hover:opacity-90'
+                    : 'h-[30px] sm:h-[34px] w-auto select-none transition-opacity group-hover:opacity-90'
+                }
+              />
             </button>
           </div>
 
-          {/* End: [Search icon (listing only)] + Language Toggle + Cart Icon (all >=44px touch targets) */}
+          {/* End: [Search icon (listing only)] + V1|V2 Switcher + Language Toggle + Cart Icon */}
           <div className="flex items-center gap-1 sm:gap-2">
             {showSearchButton && onOpenSearch && (
               <button
@@ -86,6 +102,12 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
               </button>
             )}
+
+            <VersionSwitcher
+              version={themeVersion}
+              onChange={onChangeThemeVersion}
+              lang={lang}
+            />
 
             <button
               type="button"

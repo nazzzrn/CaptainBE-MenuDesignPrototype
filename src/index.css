@@ -6,6 +6,7 @@
    ========================================================================== */
 
 :root,
+[data-theme="v1"],
 [data-theme="light"] {
   --bg: #f5efe6;
   --surface: #ffffff;
@@ -16,6 +17,7 @@
   --deep: #17302e;
   --deep-block: #17302e;
   --on-deep: #ffffff;
+  --on-deep-muted: rgba(255, 255, 255, 0.72);
   --lagoon: #0e7c7b;
   --on-lagoon: #ffffff;
   --lagoon-text: #0a6a69;
@@ -23,16 +25,69 @@
   --sparkle: #2ba59c;
   --glow: #5fd3cb;
   --danger: #b03a28;
+  --overlay-bg: rgba(23, 48, 46, 0.52);
+  --cart-btn-idle-bg: color-mix(in srgb, #0e7c7b 32%, #ffffff);
+  --cart-btn-idle-bg-hover: color-mix(in srgb, #0e7c7b 42%, #ffffff);
+  --cart-btn-idle-border: rgba(14, 124, 123, 0.78);
+  --cart-btn-idle-fg: #0a6a69;
+  --cart-btn-idle-shadow: 0 6px 18px rgba(14, 124, 123, 0.34);
+  --cart-btn-active-shadow: 0 6px 20px rgba(14, 124, 123, 0.48);
+  --added-btn-bg: color-mix(in srgb, #0e7c7b 12%, #ffffff);
+  --added-btn-border: rgba(14, 124, 123, 0.45);
+  --added-btn-fg: #0a6a69;
   --shadow-card: 0 1px 2px rgba(23, 48, 46, 0.05), 0 8px 30px rgba(23, 48, 46, 0.06);
   --shadow-lift: 0 18px 48px rgba(23, 48, 46, 0.14);
 
-  /* Restaurant cover theme tokens (overridable via restaurant.config.tsx) */
+  /* Cover theme tokens (Version 1) */
   --cover-grad-start: #0a1817;
   --cover-grad-mid1: #132e2c;
   --cover-grad-mid2: #0e5857;
   --cover-grad-end: #0e7c7b;
   --cover-radial-center: rgba(43, 165, 156, 0.38);
   --cover-radial-corner: rgba(14, 124, 123, 0.3);
+}
+
+/* ==========================================================================
+   Version 2 Theme: "Black & Red" (Jet Black, Crimson Red & Clean Off-White)
+   ========================================================================== */
+[data-theme="v2"] {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --sand: #f4f4f5;
+  --line: #e4e4e7;
+  --ink: #111113;
+  --muted: #64646b;
+  --deep: #000000;
+  --deep-block: #18181b;
+  --on-deep: #ffffff;
+  --on-deep-muted: #a1a1aa;
+  --lagoon: #c81e1e;
+  --on-lagoon: #ffffff;
+  --lagoon-text: #9b1c1c;
+  --lagoon-light: #ef4444;
+  --sparkle: #ef4444;
+  --glow: #ef4444;
+  --danger: #b91c1c;
+  --overlay-bg: rgba(14, 14, 16, 0.65);
+  --cart-btn-idle-bg: #fecaca;
+  --cart-btn-idle-bg-hover: #fca5a5;
+  --cart-btn-idle-border: rgba(200, 30, 30, 0.65);
+  --cart-btn-idle-fg: #b91c1c;
+  --cart-btn-idle-shadow: 0 6px 18px rgba(200, 30, 30, 0.3);
+  --cart-btn-active-shadow: 0 6px 20px rgba(200, 30, 30, 0.48);
+  --added-btn-bg: #fef2f2;
+  --added-btn-border: #c81e1e;
+  --added-btn-fg: #c81e1e;
+  --shadow-card: 0 1px 2px rgba(14, 14, 16, 0.05), 0 8px 30px rgba(14, 14, 16, 0.06);
+  --shadow-lift: 0 18px 48px rgba(14, 14, 16, 0.16);
+
+  /* Cover theme tokens (Version 2 — Seamless Black top -> Crimson Red bottom) */
+  --cover-grad-start: #000000;
+  --cover-grad-mid1: #0a0506;
+  --cover-grad-mid2: #4c0d11;
+  --cover-grad-end: #8f181c;
+  --cover-radial-center: rgba(239, 68, 68, 0.24);
+  --cover-radial-corner: rgba(0, 0, 0, 0);
 }
 
 [data-theme="dark"] {

@@ -2,11 +2,15 @@ import React, { useEffect, useRef } from 'react';
 import {
   getRestaurantPillText,
   RESTAURANT_CONFIG,
+  ThemeVersion,
 } from '../config/restaurant.config';
 import { ArrowLeftIcon, ArrowRightIcon } from './Icons';
+import { VersionSwitcher } from './VersionSwitcher';
 
 interface CoverScreenProps {
   lang: 'en' | 'ar';
+  themeVersion: ThemeVersion;
+  onChangeThemeVersion: (next: ThemeVersion) => void;
   isExiting: boolean;
   onToggleLang: () => void;
   onStartOrdering: () => void;
@@ -131,12 +135,15 @@ function getCylinderMetrics(viewportWidth: number): CylinderMetrics {
 
 export const CoverScreen: React.FC<CoverScreenProps> = ({
   lang,
+  themeVersion,
+  onChangeThemeVersion,
   isExiting,
   onToggleLang,
   onStartOrdering,
 }) => {
   const CtaArrow = lang === 'ar' ? ArrowLeftIcon : ArrowRightIcon;
-  const RestaurantLogo = RESTAURANT_CONFIG.Logo;
+  const RestaurantLogo =
+    themeVersion === 'v2' ? RESTAURANT_CONFIG.LogoV2 : RESTAURANT_CONFIG.Logo;
   const pillText = getRestaurantPillText(RESTAURANT_CONFIG, lang);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -259,9 +266,11 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
   const coverThemeStyles: React.CSSProperties = {
     ...(RESTAURANT_CONFIG.theme as React.CSSProperties),
     background:
-      lang === 'ar'
-        ? 'radial-gradient(ellipse 75% 65% at 50% 62%, var(--cover-radial-center) 0%, transparent 70%), radial-gradient(ellipse 60% 55% at 85% 15%, var(--cover-radial-corner) 0%, transparent 65%), linear-gradient(225deg, var(--cover-grad-start) 0%, var(--cover-grad-mid1) 42%, var(--cover-grad-mid2) 82%, var(--cover-grad-end) 100%)'
-        : 'radial-gradient(ellipse 75% 65% at 50% 62%, var(--cover-radial-center) 0%, transparent 70%), radial-gradient(ellipse 60% 55% at 15% 15%, var(--cover-radial-corner) 0%, transparent 65%), linear-gradient(135deg, var(--cover-grad-start) 0%, var(--cover-grad-mid1) 42%, var(--cover-grad-mid2) 82%, var(--cover-grad-end) 100%)',
+      themeVersion === 'v2'
+        ? 'radial-gradient(ellipse 80% 55% at 50% 78%, var(--cover-radial-center) 0%, transparent 72%), linear-gradient(180deg, var(--cover-grad-start) 0%, var(--cover-grad-start) 22%, var(--cover-grad-mid1) 42%, var(--cover-grad-mid2) 76%, var(--cover-grad-end) 100%)'
+        : lang === 'ar'
+          ? 'radial-gradient(ellipse 75% 65% at 50% 62%, var(--cover-radial-center) 0%, transparent 70%), radial-gradient(ellipse 60% 55% at 85% 15%, var(--cover-radial-corner) 0%, transparent 65%), linear-gradient(225deg, var(--cover-grad-start) 0%, var(--cover-grad-mid1) 42%, var(--cover-grad-mid2) 82%, var(--cover-grad-end) 100%)'
+          : 'radial-gradient(ellipse 75% 65% at 50% 62%, var(--cover-radial-center) 0%, transparent 70%), radial-gradient(ellipse 60% 55% at 15% 15%, var(--cover-radial-corner) 0%, transparent 65%), linear-gradient(135deg, var(--cover-grad-start) 0%, var(--cover-grad-mid1) 42%, var(--cover-grad-mid2) 82%, var(--cover-grad-end) 100%)',
   };
 
   return (
@@ -293,19 +302,30 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
         />
       </div>
 
-      {/* Top Bar: Restaurant Brand Logo (from config) + Arabic/English Toggle (No Cart Icon) */}
+      {/* Top Bar: Restaurant Brand Logo (from config) + V1|V2 Switcher + Arabic/English Toggle (No Cart Icon) */}
       <header className="relative z-20 mx-auto flex w-full max-w-[1180px] shrink-0 items-center justify-between px-5 pt-4 sm:px-8 sm:pt-6">
         <div
           className="animate-cover-stagger flex items-center"
           style={{ animationDelay: '40ms' }}
         >
-          <RestaurantLogo className="h-8 sm:h-9 w-auto" />
+          <RestaurantLogo
+            className={
+              themeVersion === 'v2'
+                ? 'h-11 sm:h-13 w-auto'
+                : 'h-8 sm:h-9 w-auto'
+            }
+          />
         </div>
 
         <div
-          className="animate-cover-stagger"
+          className="animate-cover-stagger flex items-center gap-2"
           style={{ animationDelay: '90ms' }}
         >
+          <VersionSwitcher
+            version={themeVersion}
+            onChange={onChangeThemeVersion}
+            lang={lang}
+          />
           <button
             type="button"
             onClick={onToggleLang}

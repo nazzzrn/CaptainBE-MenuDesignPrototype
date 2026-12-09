@@ -75,8 +75,8 @@ export const DishCard: React.FC<DishCardProps> = ({
       : 'Add to cart';
 
   const cartCircleStateClass = isInCart
-    ? 'bg-[var(--lagoon)] text-[var(--on-lagoon)] shadow-[0_6px_18px_rgba(14,124,123,0.42)] hover:brightness-110'
-    : 'bg-[color-mix(in_srgb,var(--lagoon)_28%,var(--surface))] border-[1.5px] border-[var(--lagoon)]/65 text-[var(--lagoon-text)] shadow-[0_6px_16px_rgba(14,124,123,0.28)] hover:bg-[color-mix(in_srgb,var(--lagoon)_38%,var(--surface))]';
+    ? 'bg-[var(--lagoon)] text-[var(--on-lagoon)] [box-shadow:var(--cart-btn-active-shadow)] hover:brightness-110'
+    : 'bg-[var(--cart-btn-idle-bg)] border-[1.5px] border-[var(--cart-btn-idle-border)] text-[var(--cart-btn-idle-fg)] [box-shadow:var(--cart-btn-idle-shadow)] hover:bg-[var(--cart-btn-idle-bg-hover)]';
 
   return (
     <>
@@ -94,14 +94,14 @@ export const DishCard: React.FC<DishCardProps> = ({
         >
           <span
             ref={mobileCartCircleRef}
-            className={`relative flex h-[30px] w-[30px] items-center justify-center rounded-full ring-2 ring-[var(--bg)] transition-all duration-150 active:scale-90 ${cartCircleStateClass}`}
+            className={`relative flex h-[35px] w-[35px] items-center justify-center rounded-full ring-2 ring-[var(--bg)] transition-all duration-150 active:scale-90 ${cartCircleStateClass}`}
           >
             {showAddedCheck ? (
-              <CheckIcon size={14} strokeWidth={2.3} className="animate-mobile-check" />
+              <CheckIcon size={16} strokeWidth={2.4} className="animate-mobile-check" />
             ) : (
               <CartIcon
-                size={15}
-                strokeWidth={2.2}
+                size={17}
+                strokeWidth={2.25}
                 className="-rotate-12 rtl:rotate-12 transition-transform duration-200 group-hover:-rotate-6 rtl:group-hover:rotate-6"
               />
             )}
@@ -176,14 +176,14 @@ export const DishCard: React.FC<DishCardProps> = ({
         >
           <span
             ref={desktopCartCircleRef}
-            className={`relative flex h-[34px] w-[34px] items-center justify-center rounded-full ring-2 ring-[var(--bg)] transition-all duration-150 hover:scale-105 active:scale-90 ${cartCircleStateClass}`}
+            className={`relative flex h-[38px] w-[38px] items-center justify-center rounded-full ring-2 ring-[var(--bg)] transition-all duration-150 hover:scale-105 active:scale-90 ${cartCircleStateClass}`}
           >
             {showAddedCheck ? (
-              <CheckIcon size={15} strokeWidth={2.3} className="animate-mobile-check" />
+              <CheckIcon size={17} strokeWidth={2.4} className="animate-mobile-check" />
             ) : (
               <CartIcon
-                size={16}
-                strokeWidth={2.2}
+                size={18}
+                strokeWidth={2.25}
                 className="-rotate-12 rtl:rotate-12 transition-transform duration-200 group-hover:-rotate-6 rtl:group-hover:rotate-6"
               />
             )}

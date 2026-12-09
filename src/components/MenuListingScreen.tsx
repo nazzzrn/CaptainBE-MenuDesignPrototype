@@ -218,7 +218,8 @@ export const MenuListingScreen: React.FC<MenuListingScreenProps> = ({
             <div
               aria-hidden="true"
               onClick={requestCloseSearch}
-              className={`fixed inset-0 bg-[var(--deep)]/50 backdrop-blur-[2px] ${
+              style={{ backgroundColor: 'var(--overlay-bg)' }}
+              className={`fixed inset-0 backdrop-blur-[2px] ${
                 isSearchClosing
                   ? 'animate-cart-backdrop-out'
                   : 'animate-cart-backdrop-in'
@@ -309,8 +310,8 @@ export const MenuListingScreen: React.FC<MenuListingScreenProps> = ({
       {/* ================= COMPACT STICKY CATEGORY BAR (~68px mobile, ~74px desktop) ================= */}
       <div
         ref={barRef}
-        className="sticky z-30 w-full bg-[var(--deep)] text-[var(--on-deep)]"
-        style={{ top: headerOffset, boxShadow: '0 6px 18px rgba(23, 48, 46, 0.12)' }}
+        className="sticky z-30 w-full bg-[var(--deep-block)] text-[var(--on-deep)]"
+        style={{ top: headerOffset, boxShadow: '0 6px 18px rgba(20, 16, 13, 0.14)' }}
       >
         <div className="mx-auto w-full max-w-[1080px] sm:px-4 lg:px-6">
           <div

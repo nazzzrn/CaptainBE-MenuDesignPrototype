@@ -1,5 +1,10 @@
 import React from 'react';
 
+export type ThemeVersion = 'v1' | 'v2';
+
+/** Set to false to hide the V1 | V2 demo switcher everywhere */
+export const SHOW_VERSION_SWITCHER = true;
+
 export interface LocalizedText {
   en: string;
   ar: string;
@@ -14,8 +19,10 @@ export interface RestaurantConfig {
   name: LocalizedText;
   /** Optional location/branch shown after a dot in the cover pill if provided */
   location?: LocalizedText | null;
-  /** Placeholder or real brand logo component rendered in the top bar of the cover */
+  /** Version 1 brand logo component */
   Logo: React.FC<RestaurantLogoProps>;
+  /** Version 2 brand logo component (image file — swap public/brand/karak-city-v2-logo.svg anytime) */
+  LogoV2: React.FC<RestaurantLogoProps>;
   /**
    * Optional CSS custom property overrides for theming the cover/app per restaurant
    * without hunting through component styles.
@@ -116,6 +123,16 @@ export const KarakCityLogo: React.FC<RestaurantLogoProps> = ({
   </svg>
 );
 
+export const KarakCityLogoV2: React.FC<RestaurantLogoProps> = ({
+  className = 'h-9 sm:h-10 w-auto',
+}) => (
+  <img
+    src="/brand/karak-city-v2-logo.svg"
+    alt="Karak City"
+    className={`block object-contain select-none ${className}`}
+  />
+);
+
 export const RESTAURANT_CONFIG: RestaurantConfig = {
   name: {
     en: 'Karak City',
@@ -123,14 +140,7 @@ export const RESTAURANT_CONFIG: RestaurantConfig = {
   },
   location: null,
   Logo: KarakCityLogo,
-  theme: {
-    '--cover-grad-start': '#0a1817',
-    '--cover-grad-mid1': '#132e2c',
-    '--cover-grad-mid2': '#0e5857',
-    '--cover-grad-end': '#0e7c7b',
-    '--cover-radial-center': 'rgba(43, 165, 156, 0.38)',
-    '--cover-radial-corner': 'rgba(14, 124, 123, 0.30)',
-  },
+  LogoV2: KarakCityLogoV2,
 };
 
 export function getRestaurantPillText(
