@@ -134,12 +134,12 @@ export const DishCard: React.FC<DishCardProps> = ({
         </div>
 
         {/* Compact Single Bottom Row: Fixed 2-line Name + Price on Start, Small Round Arrow Vertically Centered on End */}
-        <div className="mt-2.5 flex flex-1 items-center justify-between gap-1.5 px-0.5">
+        <div className="mt-2 flex flex-1 items-center justify-between gap-1 px-0.5">
           <div className="flex min-w-0 flex-1 flex-col justify-center">
-            <h3 className="line-clamp-2 min-h-[2.48em] font-display-brand text-[13.5px] font-semibold leading-[1.24] text-[var(--ink)]">
+            <h3 className="line-clamp-2 min-h-[2.48em] font-display-brand text-[11.5px] font-semibold leading-[1.24] text-[var(--ink)]">
               {dish.name[lang]}
             </h3>
-            <span className="mt-1 font-display-brand text-[13px] font-bold leading-tight text-[var(--lagoon-text)]">
+            <span className="mt-0.5 font-display-brand text-[11px] font-bold leading-tight text-[var(--lagoon-text)]">
               {formatKD(dish.priceKD, lang)}
             </span>
           </div>
@@ -155,9 +155,9 @@ export const DishCard: React.FC<DishCardProps> = ({
                 ? `افتح صفحة ${dish.name.ar}`
                 : `Open ${dish.name.en} details`
             }
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)]/75 text-[var(--ink)] transition-colors hover:border-[var(--lagoon)] hover:text-[var(--lagoon)] active:scale-90 cursor-pointer"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)]/75 text-[var(--ink)] transition-colors hover:border-[var(--lagoon)] hover:text-[var(--lagoon)] active:scale-90 cursor-pointer"
           >
-            <ArrowChevron size={15} />
+            <ArrowChevron size={13} />
           </button>
         </div>
       </article>

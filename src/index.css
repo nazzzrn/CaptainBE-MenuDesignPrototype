@@ -72,6 +72,7 @@
   --radius-xl: 28px;
   --radius-pill: 999px;
   --card-pad: 14px;
+  --menu-columns-mobile: 3;
 
   --font-display: "Poppins", "Readex Pro", system-ui, sans-serif;
   --font-body: "Inter", "IBM Plex Sans Arabic", system-ui, sans-serif;
