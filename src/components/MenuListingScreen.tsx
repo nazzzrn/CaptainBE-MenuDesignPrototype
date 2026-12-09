@@ -26,7 +26,7 @@ export const MenuListingScreen: React.FC<MenuListingScreenProps> = ({
     CATEGORIES.find((c) => c.id === selectedCategory) ?? CATEGORIES[0];
 
   return (
-    <main className="animate-screen-in mx-auto w-full max-w-[1080px] px-4 pb-16 pt-5 sm:px-6 sm:pt-7 lg:px-8">
+    <main className="animate-screen-in mx-auto w-full max-w-[1080px] px-3 pb-16 pt-5 sm:px-6 sm:pt-7 lg:px-8">
       {/* Top Controls Band: Search Bar & Horizontal Category Chips */}
       <section
         aria-label={lang === 'ar' ? 'البحث والتصنيفات' : 'Menu filters'}
@@ -101,9 +101,9 @@ export const MenuListingScreen: React.FC<MenuListingScreenProps> = ({
           </span>
         </div>
 
-        {/* Responsive Dish Grid: 1 col (small mobile) -> 2 col (sm) -> 3 col (tablet md) -> 4 col (desktop lg+) */}
+        {/* Responsive Dish Grid: 2 col (mobile) -> 3 col (tablet md) -> 4 col (desktop lg+) */}
         {dishes.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">
             {dishes.map((dish) => (
               <DishCard
                 key={dish.id}

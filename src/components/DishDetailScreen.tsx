@@ -373,27 +373,27 @@ export const DishDetailScreen: React.FC<DishDetailScreenProps> = ({
             {dish.fullDescription[lang]}
           </p>
 
-          {/* Bottom Quantity Stepper [ − 1 + ] & Prominent Lagoon "Add to Cart" CTA */}
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          {/* Bottom Quantity Stepper [ − 1 + ] & Prominent Lagoon "Add to Cart" CTA — Always Side by Side */}
+          <div className="mt-6 flex flex-row items-center gap-2.5 sm:gap-3">
             {/* Quantity Stepper */}
             <div
               role="group"
               aria-label={lang === 'ar' ? 'الكمية' : 'Quantity'}
-              className="inline-flex h-[52px] items-center justify-between rounded-[var(--radius-pill)] border border-[var(--line)] bg-[var(--bg)] px-2 sm:min-w-[156px]"
+              className="inline-flex h-[52px] min-w-[118px] sm:min-w-[152px] shrink-0 items-center justify-between rounded-[var(--radius-pill)] border border-[var(--line)] bg-[var(--bg)] px-1.5 sm:px-2"
             >
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 disabled={quantity <= 1}
                 aria-label={lang === 'ar' ? 'إنقاص الكمية' : 'Decrease quantity'}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-pill)] text-[var(--ink)] transition-colors hover:bg-[var(--sand)] disabled:opacity-35 active:scale-95 cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-[var(--radius-pill)] text-[var(--ink)] transition-colors hover:bg-[var(--sand)] disabled:opacity-35 active:scale-95 cursor-pointer disabled:cursor-not-allowed"
               >
                 <MinusIcon size={18} />
               </button>
 
               <span
                 aria-live="polite"
-                className="min-w-[36px] text-center font-display-brand text-base font-semibold text-[var(--ink)] select-none"
+                className="min-w-[28px] sm:min-w-[36px] text-center font-display-brand text-base font-semibold text-[var(--ink)] select-none"
               >
                 {quantity}
               </span>
@@ -402,7 +402,7 @@ export const DishDetailScreen: React.FC<DishDetailScreenProps> = ({
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(20, q + 1))}
                 aria-label={lang === 'ar' ? 'زيادة الكمية' : 'Increase quantity'}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-pill)] text-[var(--ink)] transition-colors hover:bg-[var(--sand)] active:scale-95 cursor-pointer"
+                className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-[var(--radius-pill)] text-[var(--ink)] transition-colors hover:bg-[var(--sand)] active:scale-95 cursor-pointer"
               >
                 <PlusIcon size={18} />
               </button>
@@ -412,7 +412,7 @@ export const DishDetailScreen: React.FC<DishDetailScreenProps> = ({
             <button
               type="button"
               onClick={handleAdd}
-              className={`inline-flex h-[52px] flex-1 items-center justify-center gap-2.5 rounded-[var(--radius-pill)] px-6 font-display-brand text-[15px] sm:text-base font-semibold transition-all active:scale-[0.985] cursor-pointer ${
+              className={`inline-flex h-[52px] min-h-[52px] flex-1 items-center justify-center gap-2 sm:gap-2.5 whitespace-nowrap rounded-[var(--radius-pill)] px-4 sm:px-6 font-display-brand text-[15px] sm:text-base font-semibold transition-all active:scale-[0.985] cursor-pointer ${
                 addedFeedback !== null
                   ? 'bg-[var(--deep)] text-[var(--on-deep)]'
                   : 'bg-[var(--lagoon)] text-[var(--on-lagoon)] hover:brightness-105'
@@ -420,23 +420,26 @@ export const DishDetailScreen: React.FC<DishDetailScreenProps> = ({
             >
               {addedFeedback !== null ? (
                 <>
-                  <CheckIcon size={19} />
+                  <CheckIcon size={19} className="shrink-0" />
                   <span>
                     {lang === 'ar'
-                      ? `تمت الإضافة إلى السلة (${addedFeedback})`
-                      : `Added to Cart (${addedFeedback})`}
+                      ? `تمت الإضافة (${addedFeedback})`
+                      : `Added (${addedFeedback})`}
                   </span>
                 </>
               ) : (
                 <>
-                  <CartIcon size={19} />
+                  <CartIcon size={19} className="shrink-0" />
                   <span>
                     {lang === 'ar' ? 'أضف إلى السلة' : 'Add to Cart'}
                   </span>
-                  <span aria-hidden="true" className="opacity-55">
+                  <span
+                    aria-hidden="true"
+                    className="hidden sm:inline opacity-55"
+                  >
                     ·
                   </span>
-                  <span className="font-mono-brand text-sm font-medium">
+                  <span className="hidden sm:inline font-mono-brand text-sm font-medium">
                     {formatKD(lineTotalKD, lang)}
                   </span>
                 </>
