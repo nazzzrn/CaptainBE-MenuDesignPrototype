@@ -40,7 +40,7 @@ export const KarakCityLogo: React.FC<RestaurantLogoProps> = ({
 }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 226 44"
+    viewBox="0 0 166 44"
     fill="none"
     style={{ direction: 'ltr' }}
     role="img"

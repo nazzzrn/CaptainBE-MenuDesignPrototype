@@ -50,13 +50,13 @@ export const Header: React.FC<HeaderProps> = ({
           className="pointer-events-none absolute -top-16 end-10 h-32 w-56 rounded-full bg-[var(--glow)] opacity-25 blur-3xl"
         />
 
-        <div className="relative mx-auto flex h-[58px] md:h-[64px] max-w-[1080px] items-center justify-between px-3 sm:px-6 lg:px-8">
+        <div className="relative mx-auto flex h-[58px] md:h-[64px] max-w-[1080px] items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
           {/* Start: Restaurant Logo from shared config (clickable -> menu listing) */}
-          <div className="flex items-center">
+          <div className="flex min-w-0 items-center">
             <button
               type="button"
               onClick={onLogoClick}
-              className="group flex min-h-[44px] items-center rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-[var(--lagoon-light)] cursor-pointer"
+              className="group flex min-h-[44px] max-w-full items-center rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-[var(--lagoon-light)] cursor-pointer"
               aria-label={
                 lang === 'ar'
                   ? `${RESTAURANT_CONFIG.name.ar} — العودة إلى القائمة`
@@ -66,7 +66,7 @@ export const Header: React.FC<HeaderProps> = ({
               <ActiveLogo
                 className={
                   themeVersion === 'v2'
-                    ? 'h-[36px] sm:h-[40px] w-auto select-none transition-opacity group-hover:opacity-90'
+                    ? 'h-[34px] sm:h-[40px] max-w-[136px] sm:max-w-none w-auto select-none transition-opacity group-hover:opacity-90'
                     : 'h-[30px] sm:h-[34px] w-auto select-none transition-opacity group-hover:opacity-90'
                 }
               />
@@ -74,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* End: [Search icon (listing only)] + V1|V2 Switcher + Language Toggle + Cart Icon */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             {showSearchButton && onOpenSearch && (
               <button
                 ref={searchButtonRef}
