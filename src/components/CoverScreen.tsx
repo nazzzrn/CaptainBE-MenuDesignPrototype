@@ -305,16 +305,20 @@ export const CoverScreen: React.FC<CoverScreenProps> = ({
       {/* Top Bar: Restaurant Brand Logo (from config) + V1|V2 Switcher + Arabic/English Toggle (No Cart Icon) */}
       <header className="relative z-20 mx-auto flex w-full max-w-[1180px] shrink-0 items-center justify-between px-5 pt-4 sm:px-8 sm:pt-6">
         <div
-          className="animate-cover-stagger flex items-center"
+          className="animate-cover-stagger flex flex-col items-start"
           style={{ animationDelay: '40ms' }}
         >
           <RestaurantLogo
             className={
               themeVersion === 'v2'
-                ? 'h-11 sm:h-13 w-auto'
+                ? 'h-10 sm:h-12 w-auto'
                 : 'h-8 sm:h-9 w-auto'
             }
           />
+          <span className="mt-1 text-[10px] sm:text-[11px] font-medium leading-none tracking-wide text-white/65">
+            {lang === 'ar' ? 'بدعم من ' : 'Powered by '}
+            <span className="font-semibold text-white/90">CaptainBE</span>
+          </span>
         </div>
 
         <div

@@ -25,7 +25,7 @@ interface DishDetailScreenProps {
   onBack: () => void;
   onNavigateIndex: (nextIndex: number, dir: 'next' | 'prev') => void;
   transitionDir: 'next' | 'prev' | null;
-  onAddToCart: (dish: Dish, quantity: number, sourceRect?: DOMRect) => void;
+  onAddToCart: (dish: Dish, quantity: number) => void;
   onNotify?: (message: string) => void;
 }
 
@@ -39,7 +39,7 @@ export const DishDetailScreen: React.FC<DishDetailScreenProps> = ({
   onAddToCart,
   onNotify,
 }) => {
-  const { items, updateQuantity } = useCart();
+  const { items, totalItems, updateQuantity } = useCart();
   const total = dishes.length;
   const dish = dishes[currentIndex];
   const inCartQty =
@@ -147,7 +147,7 @@ export const DishDetailScreen: React.FC<DishDetailScreenProps> = ({
       ? 'added'
       : 'update';
 
-  const handlePrimaryCartAction = (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handlePrimaryCartAction = () => {
     if (buttonState === 'added') {
       // Confirmed state: tapping does nothing (no toast, no animation, no change)
       return;
@@ -155,7 +155,7 @@ export const DishDetailScreen: React.FC<DishDetailScreenProps> = ({
 
     const qty = Math.max(1, quantity);
     if (buttonState === 'add') {
-      onAddToCart(dish, qty, e.currentTarget.getBoundingClientRect());
+      onAddToCart(dish, qty);
       return;
     }
 
@@ -191,7 +191,9 @@ export const DishDetailScreen: React.FC<DishDetailScreenProps> = ({
     <main
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="animate-screen-in relative mx-auto w-full max-w-2xl px-4 pb-28 pt-4 sm:px-6 sm:pt-7"
+      className={`animate-screen-in relative mx-auto w-full max-w-2xl px-4 pt-4 sm:px-6 sm:pt-7 ${
+        totalItems > 0 ? 'pb-44' : 'pb-28'
+      }`}
     >
       {/* Main Elevated Single-Column Detail Card (fuller earlier layout) */}
       <div

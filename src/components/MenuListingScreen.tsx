@@ -15,7 +15,7 @@ interface MenuListingScreenProps {
   isSearchOpen: boolean;
   onCloseSearch: () => void;
   onOpenDetail: (dish: Dish) => void;
-  onMobileQuickAdd?: (dish: Dish, sourceRect: DOMRect) => void;
+  onQuickAdd?: (dish: Dish) => void;
 }
 
 const prefersReducedMotion = () =>
@@ -32,7 +32,7 @@ export const MenuListingScreen: React.FC<MenuListingScreenProps> = ({
   isSearchOpen,
   onCloseSearch,
   onOpenDetail,
-  onMobileQuickAdd,
+  onQuickAdd,
 }) => {
   const activeCategoryObj =
     CATEGORIES.find((c) => c.id === selectedCategory) ?? CATEGORIES[0];
@@ -205,7 +205,7 @@ export const MenuListingScreen: React.FC<MenuListingScreenProps> = ({
   const hasQuery = searchQuery.trim().length > 0;
 
   return (
-    <main className="animate-screen-in w-full pb-16">
+    <main className="animate-screen-in w-full pb-28">
       {/* ================= FLOATING SEARCH BAR (detached above dimmed overlay; no panel or title) ================= */}
       {isSearchOpen &&
         typeof document !== 'undefined' &&
@@ -375,7 +375,7 @@ export const MenuListingScreen: React.FC<MenuListingScreenProps> = ({
       {/* ================= RESULTS ================= */}
       <div
         ref={resultsRef}
-        className="mx-auto w-full max-w-[1080px] px-[10px] pt-3.5 md:px-6 md:pt-5 lg:px-8"
+        className="mx-auto w-full max-w-[1400px] px-[10px] pt-3.5 md:px-6 md:pt-5 lg:px-8"
       >
         {/* Removable Active Search Chip (shown below category bar when search is active) */}
         {hasQuery && (
@@ -412,16 +412,16 @@ export const MenuListingScreen: React.FC<MenuListingScreenProps> = ({
           </span>
         </div>
 
-        {/* Responsive Dish Grid: --menu-columns-mobile (mobile <768px) -> 3 col side-by-side (tablet md) -> 4 col side-by-side (desktop lg+) */}
+        {/* Responsive Dish Grid: --menu-columns-mobile (<768px) -> 3 (768-899px) -> 4 (900-1199px) -> 5 (1200px+) */}
         {dishes.length > 0 ? (
-          <div className="grid grid-cols-[repeat(var(--menu-columns-mobile),minmax(0,1fr))] items-stretch gap-x-2 gap-y-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4 lg:gap-6">
+          <div className="menu-dish-grid grid items-stretch">
             {dishes.map((dish) => (
               <DishCard
                 key={dish.id}
                 dish={dish}
                 lang={lang}
                 onOpenDetail={onOpenDetail}
-                onMobileQuickAdd={onMobileQuickAdd}
+                onQuickAdd={onQuickAdd}
               />
             ))}
           </div>

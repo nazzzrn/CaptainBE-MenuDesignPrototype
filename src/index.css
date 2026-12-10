@@ -651,6 +651,67 @@ html[dir="rtl"] .animate-cart-panel-out {
   animation: searchPanelOut 150ms ease-in forwards;
 }
 
+@keyframes floatingBarIn {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes floatingBarOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.animate-floating-bar-in {
+  animation: floatingBarIn 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-floating-bar-out {
+  animation: floatingBarOut 200ms ease-in forwards;
+}
+
+/* Responsive Menu Dish Grid (mobile uses --menu-columns-mobile; desktop caps cards at 260px in 3/4/5 cols) */
+.menu-dish-grid {
+  grid-template-columns: repeat(var(--menu-columns-mobile), minmax(0, 1fr));
+  column-gap: 8px;
+  row-gap: 16px;
+}
+
+@media (min-width: 768px) {
+  .menu-dish-grid {
+    grid-template-columns: repeat(3, minmax(0, 260px));
+    gap: 18px;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 900px) {
+  .menu-dish-grid {
+    grid-template-columns: repeat(4, minmax(0, 260px));
+    gap: 18px;
+    justify-content: center;
+  }
+}
+
+@media (min-width: 1200px) {
+  .menu-dish-grid {
+    grid-template-columns: repeat(5, minmax(0, 260px));
+    gap: 18px;
+    justify-content: center;
+  }
+}
+
 .animate-badge-pop {
   animation: badgePop 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
